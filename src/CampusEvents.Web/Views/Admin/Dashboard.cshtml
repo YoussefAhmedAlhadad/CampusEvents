@@ -1,0 +1,172 @@
+@using System.Globalization
+@model CampusEvents.Web.ViewModels.Admin.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+
+    var total = Model.TotalEvents;
+    var publishedPct = total > 0 ? (double)Model.PublishedEvents * 100 / total : 0;
+    var draftPct = total > 0 ? (double)Model.DraftEvents * 100 / total : 0;
+    var cancelledPct = total > 0 ? (double)Model.CancelledEvents * 100 / total : 0;
+
+    var publishedEnd = publishedPct;
+    var draftEnd = publishedPct + draftPct;
+
+    var donutBackground = total > 0
+        ? $"conic-gradient(var(--color-success) 0% {publishedEnd.ToString("0.##", CultureInfo.InvariantCulture)}%, var(--color-warning) {publishedEnd.ToString("0.##", CultureInfo.InvariantCulture)}% {draftEnd.ToString("0.##", CultureInfo.InvariantCulture)}%, var(--color-danger) {draftEnd.ToString("0.##", CultureInfo.InvariantCulture)}% 100%)"
+        : "var(--color-surface-muted)";
+}
+
+<section class="page-header">
+    <div>
+        <h1>Administrator Dashboard</h1>
+        <p class="subtitle">Platform overview, event distribution, and moderation tools.</p>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-primary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Total Users</span>
+            <strong class="stat-value">@Model.TotalUsers</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-info" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <path d="M16 2v4M8 2v4M3 10h18"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Total Events</span>
+            <strong class="stat-value">@Model.TotalEvents</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-success" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m9 12 2 2 4-4"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Published Events</span>
+            <strong class="stat-value">@Model.PublishedEvents</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-warning" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Draft Events</span>
+            <strong class="stat-value">@Model.DraftEvents</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-danger" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m15 9-6 6M9 9l6 6"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Cancelled Events</span>
+            <strong class="stat-value">@Model.CancelledEvents</strong>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-primary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Confirmed Registrations</span>
+            <strong class="stat-value">@Model.ConfirmedRegistrations</strong>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-visual-grid">
+    <article class="chart-card">
+        <div>
+            <h2>Events Status Distribution</h2>
+            <p class="subtitle">Breakdown of all platform events by lifecycle status.</p>
+        </div>
+
+        <div class="donut-layout">
+            <div class="donut-chart"
+                 style="background: @donutBackground;"
+                 role="img"
+                 aria-label="Event status distribution: @Model.PublishedEvents published, @Model.DraftEvents draft, @Model.CancelledEvents cancelled">
+                <div class="donut-hole">
+                    <span class="donut-total">@Model.TotalEvents</span>
+                    <span class="donut-caption">Events</span>
+                </div>
+            </div>
+
+            <ul class="donut-legend">
+                <li class="legend-item">
+                    <span class="legend-label">
+                        <span class="legend-swatch swatch-published"></span>
+                        Published
+                    </span>
+                    <span class="legend-value">@Model.PublishedEvents (@publishedPct.ToString("0")%)</span>
+                </li>
+                <li class="legend-item">
+                    <span class="legend-label">
+                        <span class="legend-swatch swatch-draft"></span>
+                        Draft
+                    </span>
+                    <span class="legend-value">@Model.DraftEvents (@draftPct.ToString("0")%)</span>
+                </li>
+                <li class="legend-item">
+                    <span class="legend-label">
+                        <span class="legend-swatch swatch-cancelled"></span>
+                        Cancelled
+                    </span>
+                    <span class="legend-value">@Model.CancelledEvents (@cancelledPct.ToString("0")%)</span>
+                </li>
+            </ul>
+        </div>
+    </article>
+
+    <div class="admin-actions-stack">
+        <article class="hero-card">
+            <div>
+                <h2>User Management</h2>
+                <p class="subtitle">Review registered accounts across all roles and activate or deactivate user access.</p>
+            </div>
+            <div>
+                <a class="btn btn-primary" asp-controller="Admin" asp-action="Users">Manage Users</a>
+            </div>
+        </article>
+
+        <article class="hero-card">
+            <div>
+                <h2>Event Moderation</h2>
+                <p class="subtitle">Oversee events from all organizers, inspect attendees, and publish or cancel events.</p>
+            </div>
+            <div>
+                <a class="btn btn-primary" asp-controller="Admin" asp-action="Events">Moderate Events</a>
+            </div>
+        </article>
+    </div>
+</section>

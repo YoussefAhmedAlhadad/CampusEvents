@@ -1,0 +1,83 @@
+@model CampusEvents.Web.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<section class="auth-wrapper">
+    <div class="auth-card">
+        <h1>Sign In</h1>
+        <p class="subtitle">Access your Campus Events account.</p>
+
+        <form asp-controller="Account" asp-action="Login" method="post" class="form-stack">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary" role="alert"></div>
+
+            <div class="form-group">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" autocomplete="email" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password" class="form-label"></label>
+                <div class="password-field">
+                    <input asp-for="Password" class="form-control form-control-password" type="password" autocomplete="current-password" />
+                    <button type="button"
+                            class="password-toggle"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            title="Show or hide password">
+                        <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                            <line x1="2" y1="2" x2="22" y2="22"></line>
+                        </svg>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="field-error"></span>
+                <div class="password-help-row">
+                    <button type="button" id="forgotPasswordBtn" class="link-btn">Forgot password?</button>
+                </div>
+            </div>
+
+            <label class="checkbox-row">
+                <input asp-for="RememberMe" class="checkbox-input" type="checkbox" />
+                <span>Remember me</span>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        </form>
+
+        <p class="auth-footer">
+            New student on campus?
+            <a asp-controller="Account" asp-action="Register">Create an account</a>
+        </p>
+    </div>
+</section>
+
+<!-- Forgot Password Guidance Modal -->
+<div id="forgotPasswordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-info">
+        <div class="modal-header">
+            <div class="modal-icon-info" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <h2 id="forgotModalTitle" class="modal-title">Password Reset Assistance</h2>
+        </div>
+        <p class="modal-message">
+            For security reasons in this campus portal, please contact your <strong>Platform Administrator</strong>
+            (<code>admin@campus.edu</code>) to reset your account to a temporary password.
+        </p>
+        <div class="modal-actions">
+            <button type="button" id="forgotModalClose" class="btn btn-primary">Got It</button>
+        </div>
+    </div>
+</div>

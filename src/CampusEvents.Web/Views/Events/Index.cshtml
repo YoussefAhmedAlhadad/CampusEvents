@@ -1,0 +1,180 @@
+@model CampusEvents.Web.ViewModels.Events.EventIndexViewModel
+@{
+    ViewData["Title"] = "Discover Events";
+    var hasActiveFilters = !string.IsNullOrWhiteSpace(Model.SearchTerm) ||
+                           Model.CategoryId.HasValue ||
+                           Model.Date.HasValue ||
+                           Model.OnlyAvailable;
+}
+
+<section class="events-hero-banner">
+    <div class="events-hero-inner">
+        <div>
+            <span class="events-hero-kicker">Academic &amp; Student Life</span>
+            <h1>Discover Campus Events</h1>
+            <p class="events-hero-subtitle">
+                Explore curated workshops, technical competitions, student meetups, and guest seminars across campus.
+            </p>
+        </div>
+
+        @if (User.IsInRole(RoleNames.Organizer) || User.IsInRole(RoleNames.Admin))
+        {
+            <a class="btn btn-banner" asp-controller="Events" asp-action="Create">+ Create Event</a>
+        }
+    </div>
+</section>
+
+<section class="filter-card filter-overlapping">
+    <form asp-controller="Events" asp-action="Index" method="get" class="filter-grid">
+        <div class="form-group">
+            <label for="SearchTerm" class="form-label">Search</label>
+            <input id="SearchTerm"
+                   name="SearchTerm"
+                   value="@Model.SearchTerm"
+                   class="form-control"
+                   placeholder="Title, description, or venue..." />
+        </div>
+
+        <div class="form-group">
+            <label for="CategoryId" class="form-label">Category</label>
+            <select id="CategoryId" name="CategoryId" class="form-control" asp-items="Model.Categories">
+                <option value="">All Categories</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="Date" class="form-label">Date</label>
+            <input id="Date"
+                   name="Date"
+                   type="date"
+                   value="@(Model.Date?.ToString("yyyy-MM-dd"))"
+                   class="form-control" />
+        </div>
+
+        <div class="form-group filter-checkbox-group">
+            <label class="checkbox-row">
+                <input type="checkbox"
+                       name="OnlyAvailable"
+                       value="true"
+                       class="checkbox-input"
+                       @(Model.OnlyAvailable ? "checked" : null) />
+                <span>Only Available Seats</span>
+            </label>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a class="btn btn-outline" asp-controller="Events" asp-action="Index">Reset</a>
+        </div>
+    </form>
+</section>
+
+@if (!Model.Events.Any())
+{
+    <section class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+                <path d="M8.5 11h5"></path>
+            </svg>
+        </div>
+        <h2>No matching events found</h2>
+        <p>
+            @(hasActiveFilters
+                ? "No published events match your current search or filter criteria."
+                : "There are no published events available at the moment. Check back soon!")
+        </p>
+        @if (hasActiveFilters)
+        {
+            <a class="btn btn-primary" asp-controller="Events" asp-action="Index">Clear Filters</a>
+        }
+    </section>
+}
+else
+{
+    <section class="events-grid">
+        @foreach (var item in Model.Events)
+        {
+            var categorySlug = item.CategoryName.Trim().ToLowerInvariant() switch
+            {
+                "workshop" => "cat-workshop",
+                "competition" => "cat-competition",
+                "meetup" => "cat-meetup",
+                "seminar" => "cat-seminar",
+                _ => string.Empty
+            };
+
+            var bookedSeats = Math.Max(0, item.TotalCapacity - item.RemainingSeats);
+            var bookedPercent = item.TotalCapacity > 0
+                ? Math.Min(100, (int)Math.Round((double)bookedSeats * 100 / item.TotalCapacity))
+                : 100;
+            var remainingRatio = item.TotalCapacity > 0
+                ? (double)item.RemainingSeats / item.TotalCapacity
+                : 0;
+            var progressClass = item.RemainingSeats <= 0
+                ? "progress-full"
+                : remainingRatio < 0.20
+                    ? "progress-low"
+                    : "progress-available";
+
+            <article class="event-card @categorySlug @(item.IsEnded ? "event-card-ended" : string.Empty)">
+                <div class="event-card-top">
+                    <span class="category-badge @categorySlug">@item.CategoryName</span>
+                    @if (item.IsEnded)
+                    {
+                        <span class="status-badge status-ended">Ended</span>
+                    }
+                    else if (item.IsFull)
+                    {
+                        <span class="status-badge status-full">Full</span>
+                    }
+                    else
+                    {
+                        <span class="status-badge status-open">Open</span>
+                    }
+                </div>
+
+                <div class="event-card-header">
+                    <div class="date-box" aria-label="@item.EventDate.ToString("MMM dd")">
+                        <span class="date-box-month">@item.EventDate.ToString("MMM")</span>
+                        <span class="date-box-day">@item.EventDate.ToString("dd")</span>
+                    </div>
+                    <div class="event-card-heading">
+                        <h2 class="event-card-title">@item.Title</h2>
+                        <div class="event-card-time">@item.EventDate.ToString("ddd, yyyy · HH:mm")</div>
+                    </div>
+                </div>
+
+                <p class="event-card-desc">
+                    @(item.Description.Length > 125 ? item.Description[..122] + "..." : item.Description)
+                </p>
+
+                <div class="event-venue-row">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                        <circle cx="12" cy="10" r="3"></circle>
+                    </svg>
+                    <span>@item.Venue</span>
+                </div>
+
+                <div class="capacity-block">
+                    <div class="capacity-header">
+                        <span class="capacity-label">Capacity</span>
+                        <span class="capacity-count">@item.RemainingSeats / @item.TotalCapacity seats left</span>
+                    </div>
+                    <div class="progress-track" role="progressbar" aria-valuenow="@bookedPercent" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-fill @progressClass" style="width: @bookedPercent%"></div>
+                    </div>
+                </div>
+
+                <div class="event-card-footer">
+                    <a class="btn btn-primary btn-full"
+                       asp-controller="Events"
+                       asp-action="Details"
+                       asp-route-id="@item.Id">View Details</a>
+                </div>
+            </article>
+        }
+    </section>
+}

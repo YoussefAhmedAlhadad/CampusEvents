@@ -1,0 +1,167 @@
+@model CampusEvents.Web.ViewModels.Events.EventDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var categorySlug = Model.CategoryName.Trim().ToLowerInvariant() switch
+    {
+        "workshop" => "cat-workshop",
+        "competition" => "cat-competition",
+        "meetup" => "cat-meetup",
+        "seminar" => "cat-seminar",
+        _ => string.Empty
+    };
+}
+
+<div class="breadcrumb-bar">
+    <a class="nav-link" asp-controller="Events" asp-action="Index">&larr; Back to Events</a>
+</div>
+
+<article class="details-card">
+    <header class="details-header">
+        <div class="details-badges">
+            <span class="category-badge @categorySlug">@Model.CategoryName</span>
+
+            @if (Model.Status == EventStatus.Draft)
+            {
+                <span class="status-badge status-draft">Draft</span>
+            }
+            else if (Model.Status == EventStatus.Cancelled)
+            {
+                <span class="status-badge status-cancelled">Cancelled</span>
+            }
+            else if (Model.IsEnded)
+            {
+                <span class="status-badge status-ended">Ended</span>
+            }
+            else if (Model.IsFull)
+            {
+                <span class="status-badge status-full">Full</span>
+            }
+            else
+            {
+                <span class="status-badge status-open">Published · Open</span>
+            }
+        </div>
+
+        <h1>@Model.Title</h1>
+        <p class="organizer-line">Organized by <strong>@Model.OrganizerName</strong></p>
+    </header>
+
+    <div class="details-body">
+        <section class="details-description">
+            <h2>About This Event</h2>
+            <p>@Model.Description</p>
+        </section>
+
+        <aside class="details-sidebar">
+            <dl class="details-meta">
+                <div>
+                    <dt>Date &amp; Time</dt>
+                    <dd>@Model.EventDate.ToString("dddd, dd MMM yyyy · HH:mm")</dd>
+                </div>
+                <div>
+                    <dt>Venue</dt>
+                    <dd>@Model.Venue</dd>
+                </div>
+                <div>
+                    <dt>Total Capacity</dt>
+                    <dd>@Model.TotalCapacity seats</dd>
+                </div>
+                <div>
+                    <dt>Remaining Seats</dt>
+                    <dd><strong>@Model.RemainingSeats</strong> seats left</dd>
+                </div>
+            </dl>
+
+            <div class="details-actions">
+                @if (User.IsInRole(RoleNames.Student))
+                {
+                    if (Model.IsStudentRegistered)
+                    {
+                        <p class="notice notice-success">
+                            Your registration status: <strong>Confirmed</strong>
+                        </p>
+                        <form asp-controller="Registrations"
+                              asp-action="Cancel"
+                              method="post"
+                              data-confirm-title="Cancel Registration"
+                              data-confirm-message="Are you sure you want to cancel your registration for &quot;@Model.Title&quot;? Your seat will be released."
+                              data-confirm-button="Yes, Cancel Registration">
+                            <input type="hidden" name="eventId" value="@Model.Id" />
+                            <button type="submit" class="btn btn-danger btn-full">Cancel Registration</button>
+                        </form>
+                    }
+                    else if (Model.CurrentStudentRegistrationStatus == RegistrationStatus.Cancelled)
+                    {
+                        <p class="notice notice-muted">
+                            Your registration status: <strong>Cancelled</strong>
+                        </p>
+                    }
+                }
+
+                @if (Model.Status == EventStatus.Cancelled)
+                {
+                    <p class="notice notice-danger">This event has been cancelled.</p>
+                }
+                else if (Model.IsEnded)
+                {
+                    <p class="notice notice-muted">This event has already ended.</p>
+                }
+                else if (Model.IsFull && !Model.IsStudentRegistered)
+                {
+                    <p class="notice notice-warning">No seats remaining for this event.</p>
+                }
+                else if (Model.CanStudentRegister && User.IsInRole(RoleNames.Student))
+                {
+                    <form asp-controller="Registrations" asp-action="Register" method="post">
+                        <input type="hidden" name="eventId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-primary btn-full">
+                            @(Model.CurrentStudentRegistrationStatus == RegistrationStatus.Cancelled ? "Register Again" : "Register")
+                        </button>
+                    </form>
+                }
+                else if (Model.Status == EventStatus.Published && User.Identity?.IsAuthenticated != true)
+                {
+                    <p class="notice notice-info">
+                        Sign in with a student account to register for this event.
+                    </p>
+                    <a class="btn btn-primary btn-full"
+                       asp-controller="Account"
+                       asp-action="Login"
+                       asp-route-returnUrl="@Context.Request.Path">Sign In to Register</a>
+                }
+
+                @if (Model.CanManage)
+                {
+                    <div class="manager-actions">
+                        <a class="btn btn-outline"
+                           asp-controller="Registrations"
+                           asp-action="EventAttendees"
+                           asp-route-id="@Model.Id">Attendees</a>
+
+                        <a class="btn btn-outline" asp-controller="Events" asp-action="Edit" asp-route-id="@Model.Id">Edit Event</a>
+
+                        @if (Model.Status == EventStatus.Draft)
+                        {
+                            <form asp-controller="Events" asp-action="Publish" asp-route-id="@Model.Id" method="post">
+                                <button type="submit" class="btn btn-primary">Publish Event</button>
+                            </form>
+                        }
+
+                        @if (Model.Status != EventStatus.Cancelled)
+                        {
+                            <form asp-controller="Events"
+                                  asp-action="Cancel"
+                                  asp-route-id="@Model.Id"
+                                  method="post"
+                                  data-confirm-title="Cancel Event"
+                                  data-confirm-message="Are you sure you want to cancel &quot;@Model.Title&quot;? New registrations will be blocked."
+                                  data-confirm-button="Yes, Cancel Event">
+                                <button type="submit" class="btn btn-danger">Cancel Event</button>
+                            </form>
+                        }
+                    </div>
+                }
+            </div>
+        </aside>
+    </div>
+</article>

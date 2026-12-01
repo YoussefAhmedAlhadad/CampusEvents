@@ -1,0 +1,112 @@
+@model CampusEvents.Web.ViewModels.Registrations.EventAttendeesViewModel
+@{
+    ViewData["Title"] = $"Attendees - {Model.EventTitle}";
+}
+
+<div class="breadcrumb-bar">
+    <a class="nav-link" asp-controller="Events" asp-action="MyEvents">&larr; Back to My Events</a>
+</div>
+
+<section class="page-header">
+    <div>
+        <h1>@Model.EventTitle — Attendees</h1>
+        <p class="subtitle">
+            @Model.EventDate.ToString("ddd, dd MMM yyyy · HH:mm") · @Model.Venue
+        </p>
+    </div>
+
+    <a class="btn btn-outline" asp-controller="Events" asp-action="Details" asp-route-id="@Model.EventId">Event Details</a>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-success" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m9 12 2 2 4-4"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Confirmed Attendees</span>
+            <strong class="stat-value">@Model.ConfirmedCount</strong>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-danger" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="m15 9-6 6M9 9l6 6"></path>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Cancelled Registrations</span>
+            <strong class="stat-value">@Model.CancelledCount</strong>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon stat-icon-primary" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+            </svg>
+        </div>
+        <div class="stat-body">
+            <span class="stat-label">Remaining Seats</span>
+            <strong class="stat-value">@Model.RemainingSeats / @Model.TotalCapacity</strong>
+        </div>
+    </div>
+</section>
+
+@if (!Model.Attendees.Any())
+{
+    <section class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        </div>
+        <h2>No registrations yet</h2>
+        <p>Students who register for this event will appear here.</p>
+    </section>
+}
+else
+{
+    <section class="table-card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Registered At (UTC)</th>
+                        <th>Cancelled At (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var attendee in Model.Attendees)
+                    {
+                        <tr>
+                            <td><strong>@attendee.StudentName</strong></td>
+                            <td>@attendee.StudentEmail</td>
+                            <td>
+                                @if (attendee.Status == RegistrationStatus.Confirmed)
+                                {
+                                    <span class="status-badge status-open">Confirmed</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-cancelled">Cancelled</span>
+                                }
+                            </td>
+                            <td>@attendee.RegisteredAt.ToString("dd MMM yyyy HH:mm")</td>
+                            <td>@(attendee.CancelledAt.HasValue ? attendee.CancelledAt.Value.ToString("dd MMM yyyy HH:mm") : "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

@@ -1,0 +1,176 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero-card hero-card-classic home-hero">
+    <span class="home-kicker">University Community &amp; Student Activities</span>
+    <h1>Campus Events &amp; Activities Platform</h1>
+    <p class="subtitle">
+        Discover university workshops, competitions, meetups, and seminars — and manage your campus participation in one place.
+    </p>
+
+    <div class="hero-actions home-hero-actions">
+        <a class="btn btn-primary" asp-controller="Events" asp-action="Index">Browse Events</a>
+
+        @if (User.IsInRole(RoleNames.Student))
+        {
+            <a class="btn btn-outline" asp-controller="Registrations" asp-action="MyRegistrations">My Registrations</a>
+        }
+        else if (User.IsInRole(RoleNames.Admin))
+        {
+            <a class="btn btn-outline" asp-controller="Admin" asp-action="Dashboard">Admin Dashboard</a>
+            <a class="btn btn-outline" asp-controller="Events" asp-action="MyEvents">Manage Events</a>
+        }
+        else if (User.IsInRole(RoleNames.Organizer))
+        {
+            <a class="btn btn-outline" asp-controller="Events" asp-action="MyEvents">Manage Events</a>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <a class="btn btn-outline" asp-controller="Account" asp-action="Register">Create Student Account</a>
+        }
+    </div>
+</section>
+
+<!-- Centered Classic Graduation Cap Emblem -->
+<section class="home-emblem-section" aria-label="Academic emblem">
+    <span class="emblem-divider-line" aria-hidden="true"></span>
+    <div class="emblem-medallion">
+        <svg class="graduation-cap-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Subtle outer crest ring -->
+            <circle cx="60" cy="60" r="54" class="cap-ring-outer" stroke-width="1.5" stroke-dasharray="4 3" />
+            <circle cx="60" cy="60" r="47" class="cap-ring-inner" stroke-width="1.2" />
+
+            <!-- Mortarboard diamond top -->
+            <polygon points="60,27 102,46 60,65 18,46" class="cap-board" stroke-width="2.4" stroke-linejoin="round" />
+
+            <!-- Cap crown base -->
+            <path d="M35 54V72C35 78.5 46.2 84 60 84C73.8 84 85 78.5 85 72V54" class="cap-crown" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Bronze/gold trim band along cap base -->
+            <path d="M36 69C42 74.5 50.5 77 60 77C69.5 77 78 74.5 84 69" class="cap-band" stroke-width="2" stroke-linecap="round" />
+
+            <!-- Center button & curved tassel with soft circular knot -->
+            <circle cx="60" cy="46" r="3.2" class="cap-accent-fill" />
+            <path d="M60 46C74 47 86 52 89 61V75" class="cap-tassel-cord" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="89" cy="78" r="4.5" class="cap-accent-fill" />
+            <path d="M85.8 81.5C85.8 85 87.2 88.5 89 88.5C90.8 88.5 92.2 85 92.2 81.5Z" class="cap-accent-fill" />
+        </svg>
+    </div>
+    <span class="emblem-divider-line" aria-hidden="true"></span>
+</section>
+
+<!-- 3-Column Platform Highlights -->
+<section class="home-section">
+    <div class="home-section-header">
+        <span class="home-kicker">Why Campus Events</span>
+        <h2>Designed for Every Campus Role</h2>
+    </div>
+
+    <div class="highlights-grid">
+        <article class="highlight-card">
+            <div class="highlight-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"></polygon>
+                </svg>
+            </div>
+            <h3>Discover &amp; Register</h3>
+            <p>Browse workshops, competitions, meetups, and seminars and secure your seat with a single click.</p>
+        </article>
+
+        <article class="highlight-card">
+            <div class="highlight-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                </svg>
+            </div>
+            <h3>Real-Time Seat Tracking</h3>
+            <p>Follow remaining seat capacity in real time and review clear registration status (Confirmed or Cancelled).</p>
+        </article>
+
+        <article class="highlight-card">
+            <div class="highlight-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                </svg>
+            </div>
+            <h3>Built for Organizers</h3>
+            <p>Create, edit, publish, and cancel events while managing student attendee lists safely with role-based access.</p>
+        </article>
+    </div>
+</section>
+
+<!-- Explore by Category Quick Links -->
+<section class="home-section">
+    <div class="home-section-header">
+        <span class="home-kicker">Quick Navigation</span>
+        <h2>Explore by Category</h2>
+    </div>
+
+    <div class="categories-quick-grid">
+        <a class="category-quick-card cat-workshop" asp-controller="Events" asp-action="Index" asp-route-categoryId="1">
+            <div class="category-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="m16 18 6-6-6-6"></path>
+                    <path d="m8 6-6 6 6 6"></path>
+                </svg>
+            </div>
+            <div class="category-quick-body">
+                <h3>Workshops</h3>
+                <p>Hands-on technical &amp; skill sessions</p>
+            </div>
+            <span class="category-quick-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+
+        <a class="category-quick-card cat-competition" asp-controller="Events" asp-action="Index" asp-route-categoryId="2">
+            <div class="category-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                    <path d="M4 22h16"></path>
+                    <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                    <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                    <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                </svg>
+            </div>
+            <div class="category-quick-body">
+                <h3>Competitions</h3>
+                <p>Hackathons &amp; student challenges</p>
+            </div>
+            <span class="category-quick-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+
+        <a class="category-quick-card cat-meetup" asp-controller="Events" asp-action="Index" asp-route-categoryId="3">
+            <div class="category-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+            </div>
+            <div class="category-quick-body">
+                <h3>Meetups</h3>
+                <p>Peer networking &amp; club gatherings</p>
+            </div>
+            <span class="category-quick-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+
+        <a class="category-quick-card cat-seminar" asp-controller="Events" asp-action="Index" asp-route-categoryId="4">
+            <div class="category-quick-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+            </div>
+            <div class="category-quick-body">
+                <h3>Seminars</h3>
+                <p>Guest talks &amp; academic panels</p>
+            </div>
+            <span class="category-quick-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+    </div>
+</section>

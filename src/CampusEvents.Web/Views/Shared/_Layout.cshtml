@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Campus Events Platform</title>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('campus-theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = saved || (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var isAuthenticated = User.Identity?.IsAuthenticated == true;
+        var roleName = User.FindFirst(ClaimTypes.Role)?.Value ?? "User";
+        var displayName = User.Identity?.Name ?? "User";
+        var nameParts = displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var initials = nameParts.Length >= 2
+            ? $"{char.ToUpperInvariant(nameParts[0][0])}{char.ToUpperInvariant(nameParts[^1][0])}"
+            : displayName.Length >= 2
+                ? displayName[..2].ToUpperInvariant()
+                : displayName.ToUpperInvariant();
+
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+        bool IsControllerAction(string controller, params string[] actions) =>
+            string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+            (actions.Length == 0 || actions.Any(a => string.Equals(currentAction, a, StringComparison.OrdinalIgnoreCase)));
+
+        var homeActive = IsControllerAction("Home", "Index");
+        var eventsActive = IsControllerAction("Events", "Index", "Details");
+        var myRegActive = IsControllerAction("Registrations", "MyRegistrations");
+        var myEventsActive = IsControllerAction("Events", "MyEvents", "Create", "Edit") ||
+                             IsControllerAction("Registrations", "EventAttendees");
+        var adminActive = IsControllerAction("Admin");
+        var loginActive = IsControllerAction("Account", "Login");
+    }
+
+    <header class="site-header">
+        <div class="container header-content">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                    <path d="M16 2v4M8 2v4M3 10h18"></path>
+                    <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path>
+                </svg>
+                <span>Campus Events</span>
+            </a>
+
+            <div class="header-right">
+                <nav class="main-nav" aria-label="Primary navigation">
+                    <a class="nav-link @(homeActive ? "is-active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                    <a class="nav-link @(eventsActive ? "is-active" : "")" asp-controller="Events" asp-action="Index">Events</a>
+
+                    @if (User.IsInRole(RoleNames.Student))
+                    {
+                        <a class="nav-link @(myRegActive ? "is-active" : "")" asp-controller="Registrations" asp-action="MyRegistrations">My Registrations</a>
+                    }
+
+                    @if (User.IsInRole(RoleNames.Organizer) || User.IsInRole(RoleNames.Admin))
+                    {
+                        <a class="nav-link @(myEventsActive ? "is-active" : "")" asp-controller="Events" asp-action="MyEvents">My Events</a>
+                    }
+
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <a class="nav-link @(adminActive ? "is-active" : "")" asp-controller="Admin" asp-action="Dashboard">Admin Dashboard</a>
+                    }
+
+                    @if (isAuthenticated)
+                    {
+                        <div class="user-menu">
+                            <span class="user-greeting">
+                                <span class="user-avatar" aria-hidden="true">@initials</span>
+                                <strong>@displayName</strong>
+                                <span class="role-badge">@roleName</span>
+                            </span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                                <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="auth-links">
+                            <a class="nav-link @(loginActive ? "is-active" : "")" asp-controller="Account" asp-action="Login">Login</a>
+                            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Register</a>
+                        </div>
+                    }
+                </nav>
+
+                <button type="button"
+                        id="themeToggleBtn"
+                        class="icon-btn theme-toggle"
+                        aria-label="Toggle color theme"
+                        title="Toggle Dark / Light Mode">
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+                    </svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                </button>
+
+                <button type="button"
+                        id="drawerOpenBtn"
+                        class="icon-btn hamburger-btn"
+                        aria-label="Open navigation menu"
+                        aria-expanded="false"
+                        aria-controls="mobileDrawer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 6h18M3 12h18M3 18h18"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Slide-Out Navigation Drawer -->
+    <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+    <aside id="mobileDrawer" class="mobile-drawer" aria-label="Mobile navigation" aria-hidden="true">
+        <div class="drawer-header">
+            <span class="brand">Campus Events</span>
+            <button type="button" id="drawerCloseBtn" class="icon-btn" aria-label="Close navigation menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <nav class="drawer-nav">
+            <a class="nav-link @(homeActive ? "is-active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+            <a class="nav-link @(eventsActive ? "is-active" : "")" asp-controller="Events" asp-action="Index">Events</a>
+
+            @if (User.IsInRole(RoleNames.Student))
+            {
+                <a class="nav-link @(myRegActive ? "is-active" : "")" asp-controller="Registrations" asp-action="MyRegistrations">My Registrations</a>
+            }
+
+            @if (User.IsInRole(RoleNames.Organizer) || User.IsInRole(RoleNames.Admin))
+            {
+                <a class="nav-link @(myEventsActive ? "is-active" : "")" asp-controller="Events" asp-action="MyEvents">My Events</a>
+            }
+
+            @if (User.IsInRole(RoleNames.Admin))
+            {
+                <a class="nav-link @(adminActive ? "is-active" : "")" asp-controller="Admin" asp-action="Dashboard">Admin Dashboard</a>
+            }
+        </nav>
+
+        <div class="drawer-footer">
+            @if (isAuthenticated)
+            {
+                <div class="user-greeting">
+                    <span class="user-avatar" aria-hidden="true">@initials</span>
+                    <strong>@displayName</strong>
+                    <span class="role-badge">@roleName</span>
+                </div>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-outline btn-full">Logout</button>
+                </form>
+            }
+            else
+            {
+                <a class="btn btn-outline btn-full" asp-controller="Account" asp-action="Login">Login</a>
+                <a class="btn btn-primary btn-full" asp-controller="Account" asp-action="Register">Register</a>
+            }
+        </div>
+    </aside>
+
+    <!-- Floating Toast Notifications -->
+    <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true">
+        @if (TempData["SuccessMessage"] is string successMessage)
+        {
+            <div class="toast toast-success" role="status" data-auto-dismiss="4000">
+                <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="m9 12 2 2 4-4"></path>
+                </svg>
+                <div class="toast-body">@successMessage</div>
+                <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
+                <div class="toast-progress"></div>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] is string errorMessage)
+        {
+            <div class="toast toast-error" role="alert" data-auto-dismiss="4000">
+                <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 8v4M12 16h.01"></path>
+                </svg>
+                <div class="toast-body">@errorMessage</div>
+                <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
+                <div class="toast-progress"></div>
+            </div>
+        }
+    </div>
+
+    <main class="container main-content">
+        @RenderBody()
+    </main>
+
+    <!-- Unified Custom Confirmation Modal -->
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-icon-danger" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
+                <h2 id="confirmModalTitle" class="modal-title">Confirm Action</h2>
+            </div>
+            <p id="confirmModalMessage" class="modal-message">Are you sure you want to proceed?</p>
+            <div class="modal-actions">
+                <button type="button" id="confirmModalCancel" class="btn btn-outline">Keep It</button>
+                <button type="button" id="confirmModalAccept" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container footer-content">
+            <span class="footer-brand">Campus Events</span>
+            <p class="footer-copy">&copy; @DateTime.UtcNow.Year Campus Events &amp; Activities Platform · DEPI Capstone Project</p>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

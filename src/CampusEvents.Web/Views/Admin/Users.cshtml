@@ -1,0 +1,92 @@
+@model IReadOnlyList<CampusEvents.Web.ViewModels.Admin.AdminUserRowViewModel>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<div class="breadcrumb-bar">
+    <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">&larr; Back to Dashboard</a>
+</div>
+
+<section class="page-header">
+    <div>
+        <h1>Platform Users</h1>
+        <p class="subtitle">View accounts by role and manage active status.</p>
+    </div>
+</section>
+
+<section class="table-card">
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined (UTC)</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td><strong>@user.FullName</strong></td>
+                        <td>@user.Email</td>
+                        <td><span class="role-badge">@user.RoleName</span></td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="status-badge status-open">Active</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-cancelled">Inactive</span>
+                            }
+                        </td>
+                        <td>@user.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (user.IsCurrentAdmin)
+                            {
+                                <span class="muted-label">Current Account</span>
+                            }
+                            else
+                            {
+                                <div class="table-actions">
+                                    @if (user.IsActive)
+                                    {
+                                        <form asp-controller="Admin"
+                                              asp-action="ToggleUserStatus"
+                                              asp-route-id="@user.Id"
+                                              method="post"
+                                              data-confirm-title="Deactivate User"
+                                              data-confirm-message="Are you sure you want to deactivate &quot;@user.FullName&quot;? They will no longer be able to sign in."
+                                              data-confirm-button="Yes, Deactivate">
+                                            <button type="submit" class="btn btn-danger btn-sm">Deactivate</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Admin" asp-action="ToggleUserStatus" asp-route-id="@user.Id" method="post">
+                                            <button type="submit" class="btn btn-primary btn-sm">Activate</button>
+                                        </form>
+                                    }
+
+                                    <form asp-controller="Admin"
+                                          asp-action="ResetUserPassword"
+                                          asp-route-id="@user.Id"
+                                          method="post"
+                                          data-confirm-title="Reset User Password"
+                                          data-confirm-message="Reset password for &quot;@user.FullName&quot; to a temporary password (Reset@1234)?"
+                                          data-confirm-button="Yes, Reset Password">
+                                        <button type="submit" class="btn btn-outline btn-sm">Reset Password</button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

@@ -1,0 +1,96 @@
+@model IReadOnlyList<CampusEvents.Web.ViewModels.Registrations.StudentRegistrationViewModel>
+@{
+    ViewData["Title"] = "My Registrations";
+}
+
+<section class="page-header">
+    <div>
+        <h1>My Registrations</h1>
+        <p class="subtitle">Track your registered campus events and manage your attendance.</p>
+    </div>
+
+    <a class="btn btn-primary" asp-controller="Events" asp-action="Index">Browse Events</a>
+</section>
+
+@if (!Model.Any())
+{
+    <section class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                <path d="M9 12h6"></path>
+            </svg>
+        </div>
+        <h2>No registrations yet</h2>
+        <p>Explore upcoming campus events and reserve your seat before spots fill up.</p>
+        <a class="btn btn-primary" asp-controller="Events" asp-action="Index">Discover Events</a>
+    </section>
+}
+else
+{
+    <section class="table-card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Venue</th>
+                        <th>Registration Status</th>
+                        <th>Registered On</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a class="table-link" asp-controller="Events" asp-action="Details" asp-route-id="@item.EventId">
+                                    @item.EventTitle
+                                </a>
+                            </td>
+                            <td>@item.CategoryName</td>
+                            <td>@item.EventDate.ToString("dd MMM yyyy HH:mm")</td>
+                            <td>@item.Venue</td>
+                            <td>
+                                @if (item.RegistrationStatus == RegistrationStatus.Confirmed)
+                                {
+                                    <span class="status-badge status-open">Confirmed</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-cancelled">Cancelled</span>
+                                }
+                            </td>
+                            <td>@item.RegisteredAt.ToString("dd MMM yyyy HH:mm")</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a class="btn btn-outline btn-sm"
+                                       asp-controller="Events"
+                                       asp-action="Details"
+                                       asp-route-id="@item.EventId">Details</a>
+
+                                    @if (item.CanCancel)
+                                    {
+                                        <form asp-controller="Registrations"
+                                              asp-action="Cancel"
+                                              method="post"
+                                              data-confirm-title="Cancel Registration"
+                                              data-confirm-message="Are you sure you want to cancel your registration for &quot;@item.EventTitle&quot;?"
+                                              data-confirm-button="Yes, Cancel Registration">
+                                            <input type="hidden" name="eventId" value="@item.EventId" />
+                                            <input type="hidden" name="returnUrl" value="@Url.Action("MyRegistrations", "Registrations")" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
