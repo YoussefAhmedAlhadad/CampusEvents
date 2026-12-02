@@ -7,7 +7,7 @@ A full-stack **ASP.NET Core MVC** and **Microsoft SQL Server** web application b
 ## Technology Stack
 
 - **Backend:** C# / ASP.NET Core MVC (`.NET 10.0`), Razor Views, ViewModels
-- - **Frontend:** HTML5, Pure CSS3 (Flexbox & Grid, responsive, no Bootstrap), Vanilla JavaScript (minimal, for Light/Dark theme toggle & UI interactions)
+- **Frontend:** HTML5, Pure CSS3 (Flexbox & Grid, responsive, no Bootstrap), Vanilla JavaScript (minimal, for Light/Dark theme toggle & UI interactions)
 - **Database:** Microsoft SQL Server with Entity Framework Core `10.0.0` (Code-First Migrations)
 - **Authentication & Security:** Cookie Authentication, Role-Based Authorization (`Admin`, `Organizer`, `Student`), `IPasswordHasher<User>`, Anti-Forgery Tokens (`[ValidateAntiForgeryToken]`), Server-side Data Annotations
 - **Architecture:** Layered MVC (`Controllers` → `Services` → `Repositories` → `AppDbContext`)
