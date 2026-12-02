@@ -1,4 +1,5 @@
 using CampusEvents.Web.Data.Repositories.Interfaces;
+using CampusEvents.Web.Helpers;
 using CampusEvents.Web.Models.Entities;
 using CampusEvents.Web.Models.Enums;
 using CampusEvents.Web.Services.Implementations;
@@ -281,5 +282,60 @@ public class RegistrationServiceTests
 
         Assert.True(result.Succeeded);
         Assert.Single(result.Registrations);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_WhenRegistrationDeadlineHasPassed_ReturnsValidationError()
+    {
+        var campusEvent = new Event
+        {
+            Id = 9,
+            EventDate = AppClock.Now.AddDays(5),
+            RegistrationDeadline = AppClock.Now.AddMinutes(-30),
+            TotalCapacity = 30,
+            RemainingSeats = 15,
+            Status = EventStatus.Published
+        };
+
+        _eventRepositoryMock.Setup(r => r.GetByIdAsync(9)).ReturnsAsync(campusEvent);
+
+        var service = CreateService();
+
+        var result = await service.RegisterAsync(eventId: 9, studentId: 50);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.ValidationError, result.Status);
+        Assert.Equal("Registration deadline has passed.", result.ErrorMessage);
+        Assert.Equal(15, campusEvent.RemainingSeats);
+
+        _registrationRepositoryMock.Verify(r => r.AddAsync(It.IsAny<EventRegistration>()), Times.Never);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_WhenRegistrationDeadlineIsInFuture_Succeeds()
+    {
+        var campusEvent = new Event
+        {
+            Id = 10,
+            EventDate = AppClock.Now.AddDays(5),
+            RegistrationDeadline = AppClock.Now.AddDays(2),
+            TotalCapacity = 30,
+            RemainingSeats = 15,
+            Status = EventStatus.Published
+        };
+
+        _eventRepositoryMock.Setup(r => r.GetByIdAsync(10)).ReturnsAsync(campusEvent);
+        _registrationRepositoryMock.Setup(r => r.GetByEventAndStudentAsync(10, 50)).ReturnsAsync((EventRegistration?)null);
+        _registrationRepositoryMock.Setup(r => r.AddAsync(It.IsAny<EventRegistration>())).Returns(Task.CompletedTask);
+        _registrationRepositoryMock.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
+
+        var service = CreateService();
+
+        var result = await service.RegisterAsync(eventId: 10, studentId: 50);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(14, campusEvent.RemainingSeats);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 }

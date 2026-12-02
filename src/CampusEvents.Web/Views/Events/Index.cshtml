@@ -129,6 +129,10 @@ else
                     {
                         <span class="status-badge status-full">Full</span>
                     }
+                    else if (item.IsRegistrationClosed)
+                    {
+                        <span class="status-badge status-closed">Closed</span>
+                    }
                     else
                     {
                         <span class="status-badge status-open">Open</span>
@@ -157,6 +161,17 @@ else
                     </svg>
                     <span>@item.Venue</span>
                 </div>
+
+                @if (item.RegistrationDeadline.HasValue)
+                {
+                    <div class="event-deadline-row @(item.IsRegistrationClosed ? "is-closed" : string.Empty)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        <span>Reg. Deadline: @item.RegistrationDeadline.Value.ToString("dd MMM yyyy · HH:mm")</span>
+                    </div>
+                }
 
                 <div class="capacity-block">
                     <div class="capacity-header">

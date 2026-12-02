@@ -31,6 +31,9 @@ public class EventConfiguration : IEntityTypeConfiguration<Event>
         builder.Property(e => e.EventDate)
             .IsRequired();
 
+        builder.Property(e => e.RegistrationDeadline)
+            .IsRequired(false);
+
         builder.Property(e => e.TotalCapacity)
             .IsRequired();
 

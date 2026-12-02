@@ -36,6 +36,10 @@
             {
                 <span class="status-badge status-full">Full</span>
             }
+            else if (Model.IsRegistrationClosed)
+            {
+                <span class="status-badge status-closed">Closed</span>
+            }
             else
             {
                 <span class="status-badge status-open">Published · Open</span>
@@ -58,6 +62,13 @@
                     <dt>Date &amp; Time</dt>
                     <dd>@Model.EventDate.ToString("dddd, dd MMM yyyy · HH:mm")</dd>
                 </div>
+                @if (Model.RegistrationDeadline.HasValue)
+                {
+                    <div>
+                        <dt>Registration Deadline</dt>
+                        <dd>@Model.RegistrationDeadline.Value.ToString("dddd, dd MMM yyyy · HH:mm")</dd>
+                    </div>
+                }
                 <div>
                     <dt>Venue</dt>
                     <dd>@Model.Venue</dd>
@@ -109,6 +120,10 @@
                 else if (Model.IsFull && !Model.IsStudentRegistered)
                 {
                     <p class="notice notice-warning">No seats remaining for this event.</p>
+                }
+                else if (Model.IsRegistrationClosed && !Model.IsStudentRegistered)
+                {
+                    <p class="notice notice-danger">Registration is closed because the registration deadline has passed.</p>
                 }
                 else if (Model.CanStudentRegister && User.IsInRole(RoleNames.Student))
                 {

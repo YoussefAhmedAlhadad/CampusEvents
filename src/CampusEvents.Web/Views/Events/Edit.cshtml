@@ -18,12 +18,20 @@
                 <span asp-validation-for="Title" class="field-error"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="CategoryId" class="form-label"></label>
-                <select asp-for="CategoryId" asp-items="Model.Categories" class="form-control">
-                    <option value="">-- Select Category --</option>
-                </select>
-                <span asp-validation-for="CategoryId" class="field-error"></span>
+            <div class="form-row-two">
+                <div class="form-group">
+                    <label asp-for="CategoryId" class="form-label"></label>
+                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-control">
+                        <option value="">-- Select Category --</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="field-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="TotalCapacity" class="form-label"></label>
+                    <input asp-for="TotalCapacity" class="form-control" type="number" min="1" />
+                    <span asp-validation-for="TotalCapacity" class="field-error"></span>
+                </div>
             </div>
 
             <div class="form-row-two">
@@ -34,9 +42,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="TotalCapacity" class="form-label"></label>
-                    <input asp-for="TotalCapacity" class="form-control" type="number" min="1" />
-                    <span asp-validation-for="TotalCapacity" class="field-error"></span>
+                    <label asp-for="RegistrationDeadline" class="form-label"></label>
+                    <input asp-for="RegistrationDeadline" class="form-control" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" />
+                    <span asp-validation-for="RegistrationDeadline" class="field-error"></span>
                 </div>
             </div>
 

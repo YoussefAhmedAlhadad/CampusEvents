@@ -880,7 +880,8 @@ h3,
     flex: 1;
 }
 
-.event-venue-row {
+.event-venue-row,
+.event-deadline-row {
     display: flex;
     align-items: center;
     gap: 0.45rem;
@@ -888,11 +889,21 @@ h3,
     color: var(--color-muted);
 }
 
-.event-venue-row svg {
+.event-venue-row svg,
+.event-deadline-row svg {
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
     color: var(--color-accent);
+}
+
+.event-deadline-row.is-closed {
+    color: var(--color-danger);
+    font-weight: 500;
+}
+
+.event-deadline-row.is-closed svg {
+    color: var(--color-danger);
 }
 
 /* Capacity Progress Bar */
@@ -1012,7 +1023,8 @@ h3,
     border-color: var(--color-border);
 }
 
-.status-cancelled {
+.status-cancelled,
+.status-closed {
     background-color: var(--color-danger-bg);
     color: var(--color-danger);
     border-color: var(--color-danger-border);

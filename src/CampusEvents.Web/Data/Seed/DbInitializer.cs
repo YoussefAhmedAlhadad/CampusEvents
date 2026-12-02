@@ -1,3 +1,4 @@
+using CampusEvents.Web.Helpers;
 using CampusEvents.Web.Models.Constants;
 using CampusEvents.Web.Models.Entities;
 using CampusEvents.Web.Models.Enums;
@@ -69,7 +70,8 @@ public static class DbInitializer
             var meetupCat = await context.Categories.SingleAsync(c => c.Name == "Meetup");
             var seminarCat = await context.Categories.SingleAsync(c => c.Name == "Seminar");
 
-            var now = DateTime.UtcNow;
+            var now = AppClock.Now;
+            var utcNow = DateTime.UtcNow;
 
             var events = new List<Event>
             {
@@ -78,26 +80,28 @@ public static class DbInitializer
                     Title = "ASP.NET Core MVC Fundamentals Workshop",
                     Description = "A practical workshop covering MVC architecture, Entity Framework Core, and clean separation of concerns.",
                     EventDate = now.AddDays(10),
+                    RegistrationDeadline = now.AddDays(8),
                     Venue = "Engineering Building - Lab 204",
                     TotalCapacity = 40,
                     RemainingSeats = 38,
                     Status = EventStatus.Published,
                     CategoryId = workshopCat.Id,
                     OrganizerId = techOrganizer.Id,
-                    CreatedAt = now
+                    CreatedAt = utcNow
                 },
                 new()
                 {
                     Title = "Campus Coding Sprint",
                     Description = "Team-based problem-solving competition focused on algorithms and data structures.",
                     EventDate = now.AddDays(14),
+                    RegistrationDeadline = now.AddDays(12),
                     Venue = "Innovation Hall A",
                     TotalCapacity = 2,
                     RemainingSeats = 0,
                     Status = EventStatus.Published,
                     CategoryId = competitionCat.Id,
                     OrganizerId = techOrganizer.Id,
-                    CreatedAt = now
+                    CreatedAt = utcNow
                 },
                 new()
                 {
@@ -110,7 +114,21 @@ public static class DbInitializer
                     Status = EventStatus.Published,
                     CategoryId = meetupCat.Id,
                     OrganizerId = roboticsOrganizer.Id,
-                    CreatedAt = now
+                    CreatedAt = utcNow
+                },
+                new()
+                {
+                    Title = "AI & Cloud Architecture Talk",
+                    Description = "Technical seminar on scalable cloud architectures. Early registration window has closed.",
+                    EventDate = now.AddDays(16),
+                    RegistrationDeadline = now.AddDays(-1),
+                    Venue = "Main Auditorium",
+                    TotalCapacity = 35,
+                    RemainingSeats = 22,
+                    Status = EventStatus.Published,
+                    CategoryId = seminarCat.Id,
+                    OrganizerId = techOrganizer.Id,
+                    CreatedAt = utcNow.AddDays(-10)
                 },
                 new()
                 {
@@ -123,7 +141,7 @@ public static class DbInitializer
                     Status = EventStatus.Draft,
                     CategoryId = seminarCat.Id,
                     OrganizerId = roboticsOrganizer.Id,
-                    CreatedAt = now
+                    CreatedAt = utcNow
                 },
                 new()
                 {
@@ -136,7 +154,7 @@ public static class DbInitializer
                     Status = EventStatus.Cancelled,
                     CategoryId = meetupCat.Id,
                     OrganizerId = techOrganizer.Id,
-                    CreatedAt = now
+                    CreatedAt = utcNow
                 },
                 new()
                 {
@@ -149,12 +167,50 @@ public static class DbInitializer
                     Status = EventStatus.Published,
                     CategoryId = seminarCat.Id,
                     OrganizerId = techOrganizer.Id,
-                    CreatedAt = now.AddDays(-20)
+                    CreatedAt = utcNow.AddDays(-20)
                 }
             };
 
             await context.Events.AddRangeAsync(events);
             await context.SaveChangesAsync();
+        }
+        else
+        {
+            // Idempotently backfill sample RegistrationDeadline data for existing databases.
+            var now = AppClock.Now;
+            var utcNow = DateTime.UtcNow;
+            var workshop = await context.Events
+                .FirstOrDefaultAsync(e => e.Title == "ASP.NET Core MVC Fundamentals Workshop");
+            if (workshop is not null && !workshop.RegistrationDeadline.HasValue && workshop.EventDate > now)
+            {
+                workshop.RegistrationDeadline = workshop.EventDate.AddDays(-2);
+                await context.SaveChangesAsync();
+            }
+
+            if (!await context.Events.AnyAsync(e => e.Title == "AI & Cloud Architecture Talk"))
+            {
+                var techOrganizer = await context.Users.FirstOrDefaultAsync(u => u.Email == "organizer@campus.edu");
+                var seminarCat = await context.Categories.FirstOrDefaultAsync(c => c.Name == "Seminar");
+
+                if (techOrganizer is not null && seminarCat is not null)
+                {
+                    await context.Events.AddAsync(new Event
+                    {
+                        Title = "AI & Cloud Architecture Talk",
+                        Description = "Technical seminar on scalable cloud architectures. Early registration window has closed.",
+                        EventDate = now.AddDays(16),
+                        RegistrationDeadline = now.AddDays(-1),
+                        Venue = "Main Auditorium",
+                        TotalCapacity = 35,
+                        RemainingSeats = 22,
+                        Status = EventStatus.Published,
+                        CategoryId = seminarCat.Id,
+                        OrganizerId = techOrganizer.Id,
+                        CreatedAt = utcNow.AddDays(-10)
+                    });
+                    await context.SaveChangesAsync();
+                }
+            }
         }
 
         if (!await context.EventRegistrations.AnyAsync())

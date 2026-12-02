@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using CampusEvents.Web.Helpers;
 using CampusEvents.Web.Models.Constants;
 using CampusEvents.Web.Models.Entities;
 using CampusEvents.Web.Models.Enums;
@@ -82,6 +83,7 @@ public class EventsController : Controller
             Title = campusEvent.Title,
             Description = campusEvent.Description,
             EventDate = campusEvent.EventDate,
+            RegistrationDeadline = campusEvent.RegistrationDeadline,
             Venue = campusEvent.Venue,
             TotalCapacity = campusEvent.TotalCapacity,
             RemainingSeats = campusEvent.RemainingSeats,
@@ -111,7 +113,7 @@ public class EventsController : Controller
     [Authorize(Roles = $"{RoleNames.Organizer},{RoleNames.Admin}")]
     public async Task<IActionResult> Create()
     {
-        var defaultDate = DateTime.Now.AddDays(7);
+        var defaultDate = AppClock.Now.AddDays(7);
         var truncatedDate = new DateTime(defaultDate.Year, defaultDate.Month, defaultDate.Day, defaultDate.Hour, defaultDate.Minute, 0);
 
         var viewModel = new EventFormViewModel
@@ -169,6 +171,7 @@ public class EventsController : Controller
             Title = campusEvent.Title,
             Description = campusEvent.Description,
             EventDate = campusEvent.EventDate,
+            RegistrationDeadline = campusEvent.RegistrationDeadline,
             Venue = campusEvent.Venue,
             TotalCapacity = campusEvent.TotalCapacity,
             RemainingSeats = campusEvent.RemainingSeats,
@@ -282,6 +285,7 @@ public class EventsController : Controller
             Title = campusEvent.Title,
             Description = campusEvent.Description,
             EventDate = campusEvent.EventDate,
+            RegistrationDeadline = campusEvent.RegistrationDeadline,
             Venue = campusEvent.Venue,
             TotalCapacity = campusEvent.TotalCapacity,
             RemainingSeats = campusEvent.RemainingSeats,
@@ -296,6 +300,7 @@ public class EventsController : Controller
             Title = model.Title,
             Description = model.Description,
             EventDate = model.EventDate,
+            RegistrationDeadline = model.RegistrationDeadline,
             Venue = model.Venue,
             TotalCapacity = model.TotalCapacity,
             CategoryId = model.CategoryId,

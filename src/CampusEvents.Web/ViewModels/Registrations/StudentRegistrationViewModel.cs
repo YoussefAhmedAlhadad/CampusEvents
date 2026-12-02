@@ -1,3 +1,4 @@
+using CampusEvents.Web.Helpers;
 using CampusEvents.Web.Models.Enums;
 
 namespace CampusEvents.Web.ViewModels.Registrations;
@@ -17,6 +18,6 @@ public class StudentRegistrationViewModel
     public DateTime RegisteredAt { get; set; }
     public DateTime? CancelledAt { get; set; }
 
-    public bool IsEnded => EventDate < DateTime.UtcNow;
+    public bool IsEnded => EventDate < AppClock.Now;
     public bool CanCancel => RegistrationStatus == RegistrationStatus.Confirmed;
 }

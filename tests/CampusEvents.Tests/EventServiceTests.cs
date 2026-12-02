@@ -1,4 +1,5 @@
 using CampusEvents.Web.Data.Repositories.Interfaces;
+using CampusEvents.Web.Helpers;
 using CampusEvents.Web.Models.Entities;
 using CampusEvents.Web.Models.Enums;
 using CampusEvents.Web.Services.Implementations;
@@ -266,5 +267,110 @@ public class EventServiceTests
         Assert.True(result.Succeeded);
         Assert.Equal(EventStatus.Published, existingEvent.Status);
         _eventRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateEventAsync_WhenRegistrationDeadlineIsAfterEventDate_ReturnsValidationError()
+    {
+        var eventDate = AppClock.Now.AddDays(5);
+        var command = new EventCommand
+        {
+            Title = "Deadline Test",
+            Description = "Testing deadline validation",
+            Venue = "Hall B",
+            EventDate = eventDate,
+            RegistrationDeadline = eventDate.AddHours(2),
+            TotalCapacity = 30,
+            CategoryId = 1
+        };
+
+        var service = CreateService();
+
+        var result = await service.CreateEventAsync(command, organizerId: 12);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.ValidationError, result.Status);
+        _eventRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Event>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateEventAsync_WithValidRegistrationDeadline_SetsDeadlineOnEntity()
+    {
+        _categoryRepositoryMock
+            .Setup(r => r.GetByIdAsync(1))
+            .ReturnsAsync(new Category { Id = 1, Name = "Workshop" });
+
+        Event? capturedEvent = null;
+        _eventRepositoryMock
+            .Setup(r => r.AddAsync(It.IsAny<Event>()))
+            .Callback<Event>(e => capturedEvent = e)
+            .Returns(Task.CompletedTask);
+        _eventRepositoryMock.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
+
+        var eventDate = AppClock.Now.AddDays(7);
+        var deadline = eventDate.AddDays(-1);
+
+        var command = new EventCommand
+        {
+            Title = "Valid Deadline Event",
+            Description = "Testing valid deadline persistence",
+            Venue = "Lab 101",
+            EventDate = eventDate,
+            RegistrationDeadline = deadline,
+            TotalCapacity = 25,
+            CategoryId = 1,
+            PublishImmediately = true
+        };
+
+        var service = CreateService();
+
+        var result = await service.CreateEventAsync(command, organizerId: 12);
+
+        Assert.True(result.Succeeded);
+        Assert.NotNull(capturedEvent);
+        Assert.Equal(deadline, capturedEvent!.RegistrationDeadline);
+    }
+
+    [Fact]
+    public async Task GetPublishedEventsAsync_WithOnlyAvailable_ExcludesEventsPastRegistrationDeadline()
+    {
+        var events = new List<Event>
+        {
+            new()
+            {
+                Id = 1,
+                Title = "Open Deadline Event",
+                Description = "Desc",
+                Venue = "Room 1",
+                EventDate = AppClock.Now.AddDays(5),
+                RegistrationDeadline = AppClock.Now.AddDays(2),
+                RemainingSeats = 10,
+                TotalCapacity = 20,
+                Status = EventStatus.Published,
+                CategoryId = 1
+            },
+            new()
+            {
+                Id = 2,
+                Title = "Closed Deadline Event",
+                Description = "Desc",
+                Venue = "Room 2",
+                EventDate = AppClock.Now.AddDays(5),
+                RegistrationDeadline = AppClock.Now.AddHours(-2),
+                RemainingSeats = 10,
+                TotalCapacity = 20,
+                Status = EventStatus.Published,
+                CategoryId = 1
+            }
+        };
+
+        _eventRepositoryMock.Setup(r => r.GetPublishedAsync()).ReturnsAsync(events);
+
+        var service = CreateService();
+
+        var results = await service.GetPublishedEventsAsync(onlyAvailable: true);
+
+        Assert.Single(results);
+        Assert.Equal(1, results[0].Id);
     }
 }

@@ -15,6 +15,8 @@ public class Event
 
     public DateTime EventDate { get; set; }
 
+    public DateTime? RegistrationDeadline { get; set; }
+
     public string Venue { get; set; } = string.Empty;
 
     public int TotalCapacity { get; set; }

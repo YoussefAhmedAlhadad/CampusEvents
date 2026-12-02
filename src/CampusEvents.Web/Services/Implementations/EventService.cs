@@ -1,4 +1,5 @@
 using CampusEvents.Web.Data.Repositories.Interfaces;
+using CampusEvents.Web.Helpers;
 using CampusEvents.Web.Models.Entities;
 using CampusEvents.Web.Models.Enums;
 using CampusEvents.Web.Services.Interfaces;
@@ -51,8 +52,11 @@ public class EventService : IEventService
 
         if (onlyAvailable)
         {
-            var now = DateTime.UtcNow;
-            query = query.Where(e => e.RemainingSeats > 0 && e.EventDate >= now);
+            var now = AppClock.Now;
+            query = query.Where(e =>
+                e.RemainingSeats > 0 &&
+                e.EventDate >= now &&
+                (!e.RegistrationDeadline.HasValue || now <= e.RegistrationDeadline.Value));
         }
 
         return query.OrderBy(e => e.EventDate).ToList();
@@ -88,6 +92,7 @@ public class EventService : IEventService
             Title = command.Title.Trim(),
             Description = command.Description.Trim(),
             EventDate = command.EventDate,
+            RegistrationDeadline = command.RegistrationDeadline,
             Venue = command.Venue.Trim(),
             TotalCapacity = command.TotalCapacity,
             RemainingSeats = command.TotalCapacity,
@@ -137,6 +142,7 @@ public class EventService : IEventService
         existingEvent.Title = command.Title.Trim();
         existingEvent.Description = command.Description.Trim();
         existingEvent.EventDate = command.EventDate;
+        existingEvent.RegistrationDeadline = command.RegistrationDeadline;
         existingEvent.Venue = command.Venue.Trim();
         existingEvent.CategoryId = command.CategoryId;
         existingEvent.TotalCapacity = command.TotalCapacity;
@@ -243,6 +249,11 @@ public class EventService : IEventService
         if (command.EventDate == default)
         {
             return "A valid event date is required.";
+        }
+
+        if (command.RegistrationDeadline.HasValue && command.RegistrationDeadline.Value > command.EventDate)
+        {
+            return "Registration deadline cannot be later than the event start date and time.";
         }
 
         if (command.TotalCapacity <= 0)

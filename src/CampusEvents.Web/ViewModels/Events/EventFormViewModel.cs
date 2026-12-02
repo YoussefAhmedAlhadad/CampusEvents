@@ -7,7 +7,7 @@ namespace CampusEvents.Web.ViewModels.Events;
 /// <summary>
 /// Input model for creating or editing a campus event.
 /// </summary>
-public class EventFormViewModel
+public class EventFormViewModel : IValidatableObject
 {
     public int? Id { get; set; }
 
@@ -24,6 +24,9 @@ public class EventFormViewModel
     [Required(ErrorMessage = "Event date and time are required.")]
     [Display(Name = "Date & Time")]
     public DateTime EventDate { get; set; }
+
+    [Display(Name = "Registration Deadline (Optional)")]
+    public DateTime? RegistrationDeadline { get; set; }
 
     [Required(ErrorMessage = "Venue is required.")]
     [StringLength(200, ErrorMessage = "Venue cannot exceed 200 characters.")]
@@ -47,4 +50,14 @@ public class EventFormViewModel
     public int RemainingSeats { get; set; }
 
     public IReadOnlyList<SelectListItem> Categories { get; set; } = Array.Empty<SelectListItem>();
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (RegistrationDeadline.HasValue && RegistrationDeadline.Value > EventDate)
+        {
+            yield return new ValidationResult(
+                "Registration deadline cannot be later than the event start date and time.",
+                new[] { nameof(RegistrationDeadline) });
+        }
+    }
 }

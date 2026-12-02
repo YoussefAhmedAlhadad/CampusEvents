@@ -1,4 +1,5 @@
 using CampusEvents.Web.Data.Repositories.Interfaces;
+using CampusEvents.Web.Helpers;
 using CampusEvents.Web.Models.Entities;
 using CampusEvents.Web.Models.Enums;
 using CampusEvents.Web.Services.Interfaces;
@@ -40,9 +41,16 @@ public class RegistrationService : IRegistrationService
             return RegistrationResult.ValidationError("Registration is not available for unpublished events.");
         }
 
-        if (campusEvent.EventDate <= DateTime.UtcNow)
+        var now = AppClock.Now;
+
+        if (campusEvent.EventDate <= now)
         {
             return RegistrationResult.ValidationError("Registration is closed because this event has already ended.");
+        }
+
+        if (campusEvent.RegistrationDeadline.HasValue && now > campusEvent.RegistrationDeadline.Value)
+        {
+            return RegistrationResult.ValidationError("Registration deadline has passed.");
         }
 
         var existingRegistration = await _registrationRepository.GetByEventAndStudentAsync(eventId, studentId);
