@@ -1,122 +1,111 @@
-# Campus Events & Activities Platform (MVP)
+# Campus Events & Activities Platform
 
-A full-stack **ASP.NET Core MVC** and **Microsoft SQL Server** web application built for the **DEPI (.NET Full Stack / SQL)** Capstone Project. It enables university students to discover and register for campus events, organizers to publish and manage their own events and attendee lists, and administrators to oversee users and platform activity.
+[![.NET 10.0](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com/)
+[![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-1B4332?style=flat-square)](https://learn.microsoft.com/aspnet/core/mvc/overview)
+[![EF Core 10.0](https://img.shields.io/badge/EF%20Core-10.0.0-1B4332?style=flat-square)](https://learn.microsoft.com/ef/core/)
+[![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square&logo=microsoftsqlserver)](https://www.microsoft.com/sql-server)
+[![Tests](https://img.shields.io/badge/xUnit%20%2B%20Moq-60%20Passing-10B981?style=flat-square)](tests/CampusEvents.Tests)
 
----
+**Live Demo:** [https://campusevents.tryasp.net](https://campusevents.tryasp.net)
 
-## Technology Stack
+A full-stack **ASP.NET Core MVC** and **Microsoft SQL Server** web application built for the **DEPI (Digital Egypt Pioneers Initiative) — .NET Full Stack / SQL Capstone Project**.
 
-- **Backend:** C# / ASP.NET Core MVC (`.NET 10.0`), Razor Views, ViewModels
-- **Frontend:** HTML5, Pure CSS3 (Flexbox & Grid, responsive, no Bootstrap), Vanilla JavaScript (minimal, for Light/Dark theme toggle & UI interactions)
-- **Database:** Microsoft SQL Server with Entity Framework Core `10.0.0` (Code-First Migrations)
-- **Authentication & Security:** Cookie Authentication, Role-Based Authorization (`Admin`, `Organizer`, `Student`), `IPasswordHasher<User>`, Anti-Forgery Tokens (`[ValidateAntiForgeryToken]`), Server-side Data Annotations
-- **Architecture:** Layered MVC (`Controllers` → `Services` → `Repositories` → `AppDbContext`)
-- **Testing:** `xUnit` + `Moq`
+### Problem Statement & Target Users
 
----
+University communities often rely on scattered social posts and manual forms to announce campus activities, leading to missed events, inaccurate headcounts, and duplicate sign-ups. **CampusEvents** centralizes event discovery, capacity-controlled registration, and attendance tracking into one role-based platform for four user groups:
 
-## Solution Layout
-
-```text
-CampusEvents/
-├── CampusEventsPlatform.sln
-├── README.md
-├── docs/
-│   ├── campus_events_platform_project_requirements.md
-│   ├── database-design.md
-│   └── architecture-and-rules.md
-├── src/
-│   └── CampusEvents.Web/
-│       ├── Controllers/
-│       ├── Data/
-│       │   ├── Configurations/
-│       │   ├── Repositories/
-│       │   ├── Seed/
-│       │   └── AppDbContext.cs
-│       ├── Models/
-│       ├── Services/
-│       ├── ViewModels/
-│       ├── Views/
-│       └── wwwroot/css/site.css
-└── tests/
-    └── CampusEvents.Tests/
-```
+- **Guest:** Discovers published campus events, filters by category/date/availability, views event details, and creates a student account.
+- **Student:** Registers for eligible events, cancels upcoming confirmed registrations, and tracks personal attendance history.
+- **Organizer:** Creates, edits, publishes, and cancels their own events, sets optional registration deadlines, and inspects attendee rosters.
+- **Admin:** Monitors platform-wide KPIs, moderates users (activate/deactivate accounts and reset passwords), and oversees all events.
 
 ---
 
-## Prerequisites
+## Key Features
 
+| Role | Implemented Capabilities |
+| :--- | :--- |
+| **Authentication & Security** | Cookie Authentication (`HttpOnly`, sliding expiration), `IPasswordHasher<User>`, role-based authorization (`Admin`, `Organizer`, `Student`), `[ValidateAntiForgeryToken]` on all POST forms, server-side Data Annotations, Show/Hide password toggle, Forgot Password guidance modal, and double-submit form protection. |
+| **Guest & Public Discovery** | Browse published events in an editorial card grid, search across title/description/venue, filter by category, calendar date, and open availability (`OnlyAvailable` excludes full, ended, and past-deadline events), and inspect real-time remaining seats. |
+| **Student** | One-click registration enforcing `Published` status, event start date (`AppClock.Now` Egypt time), `RegistrationDeadline`, `RemainingSeats > 0`, and duplicate prevention (safely reactivating previously cancelled records); cancel confirmed registrations (blocked if event is cancelled or ended); and track `Confirmed` / `Cancelled` status in **My Registrations**. |
+| **Organizer** | Full lifecycle management (`Create`, `Edit`, `Publish`, `Cancel`) for owned events, optional `RegistrationDeadline <= EventDate` validation, automatic `RemainingSeats` recalculation when total capacity changes, and per-event **Attendees** roster with confirmed/cancelled summary counts. |
+| **Admin** | Visual **Admin Dashboard** with 6 KPI cards and a Pure CSS `conic-gradient` status distribution donut chart, **User Management** (`ToggleUserStatus` and `ResetUserPassword` with self-protection guards), and **Event Moderation** across all organizers. |
+| **UI / UX** | Modern Classic design (*Emerald Forest & Warm Sand*) built with **Pure CSS3** (Flexbox & Grid, zero Bootstrap) and **Vanilla JS**, featuring Soft Light & Dark modes persisted in `localStorage` without FOUC, responsive mobile slide-out drawer, floating toast notifications, and custom confirmation modals. |
+
+---
+
+## Tech Stack & Architecture
+
+| Layer | Technology / Approach |
+| :--- | :--- |
+| **Framework** | ASP.NET Core MVC (`.NET 10.0`) with Razor Views and ViewModels |
+| **Frontend** | HTML5, Pure CSS3 (CSS Variables, Flexbox, Grid, `conic-gradient` chart), Google Fonts (`Playfair Display` & `Plus Jakarta Sans`), Vanilla JavaScript |
+| **Business Logic** | Service Layer (`AuthService`, `EventService`, `RegistrationService`, `AdminService`) + `AppClock` (Egypt Standard Time) |
+| **Data Access** | Repository Pattern (`UserRepository`, `RoleRepository`, `EventRepository`, `CategoryRepository`, `RegistrationRepository`) + Entity Framework Core `10.0.0` (`AppDbContext`) |
+| **Database** | Microsoft SQL Server (5 normalized tables, Fluent API constraints, Code-First Migrations) |
+| **Security** | Cookie Authentication + RBAC Claims + `IPasswordHasher<User>` + Anti-Forgery Tokens |
+| **Testing** | `xUnit` + `Moq` (`tests/CampusEvents.Tests`) |
+
+### System Diagrams & Engineering Documentation
+
+All five system diagrams—strictly matching the implemented entities, controllers, services, and repositories—are available in **[`docs/diagrams.md`](docs/diagrams.md)**:
+1. **Use Case Diagram** (`flowchart LR`)
+2. **Entity Relationship Diagram (ERD)** (`erDiagram`)
+3. **System Architecture Diagram** (`flowchart TB`)
+4. **Sequence Diagrams** (`sequenceDiagram` — User Login & Student Event Registration)
+5. **Class Diagram** (`classDiagram`)
+
+Additional reference docs:
+- [Database Design & Constraints](docs/database-design.md)
+- [Architecture, Business Rules & Test Coverage](docs/architecture-and-rules.md)
+- [Project Requirements](docs/campus_events_platform_project_requirements.md)
+
+---
+
+## Getting Started (Local Setup)
+
+### Prerequisites
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/)
 - Microsoft SQL Server (LocalDB, SQL Server Express, or SQL Server Developer Edition)
-- Entity Framework Core CLI (`dotnet ef`):
-  ```powershell
-  dotnet tool install --global dotnet-ef
-  ```
+- Optional EF Core CLI: `dotnet tool install --global dotnet-ef`
 
----
+### Setup Steps
 
-## Configuration & User Secrets
+1. **Clone the repository:**
+   ```powershell
+   git clone <repository-url>
+   cd CampusEvents
+   ```
 
-By default, `src/CampusEvents.Web/appsettings.json` connects to LocalDB (`Server=(localdb)\mssqllocaldb;Database=CampusEventsDb;...`).
+2. **Configure `appsettings.json`:**
+   Copy the example configuration file to create your local settings file:
+   ```powershell
+   Copy-Item src/CampusEvents.Web/appsettings.Example.json src/CampusEvents.Web/appsettings.json
+   ```
+   Open `src/CampusEvents.Web/appsettings.json` and update `ConnectionStrings:DefaultConnection` for your SQL Server instance (defaults to `(localdb)\mssqllocaldb` with database `CampusEventsDb`), or store it securely with User Secrets (`UserSecretsId`: `campus-events-platform-depi-mvp`):
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.\SQLEXPRESS;Database=CampusEventsDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True" --project src/CampusEvents.Web
+   ```
 
-If you use SQL Server Express or custom credentials, override the connection string securely using **User Secrets** (already configured via `<UserSecretsId>campus-events-platform-depi-mvp</UserSecretsId>` in `CampusEvents.Web.csproj`):
-
-```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.\SQLEXPRESS;Database=CampusEventsDb;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True" --project src/CampusEvents.Web
-```
-
----
-
-## Database Setup & Migrations
-
-From the repository root (`D:\CampusEvents`):
-
-1. Restore and build the solution:
+3. **Restore, build, and apply EF Core migrations:**
    ```powershell
    dotnet restore
    dotnet build
-   ```
-
-2. Create the initial migration (if not already created) and apply it to SQL Server:
-   ```powershell
-   dotnet ef migrations add InitialCreate --project src/CampusEvents.Web --startup-project src/CampusEvents.Web
    dotnet ef database update --project src/CampusEvents.Web --startup-project src/CampusEvents.Web
    ```
+   > Note: On application startup, `Program.cs` also runs `dbContext.Database.MigrateAsync()` and `DbInitializer.SeedAsync(...)` automatically so roles, categories, sample users, events, and registrations are initialized idempotently.
 
-> In `Development` mode, `Program.cs` also calls `dbContext.Database.MigrateAsync()` and `DbInitializer.SeedAsync(...)` automatically on startup so sample roles, categories, users, events, and registrations are ready right away.
+4. **Run the application:**
+   ```powershell
+   dotnet run --project src/CampusEvents.Web
+   ```
+   Open the local URL printed in the terminal (configured in `Properties/launchSettings.json` as `https://localhost:7150` / `http://localhost:5150`).
 
----
+### Seeded Demo Accounts (`DbInitializer.cs`)
 
-## Running the Application
+All seeded accounts share the demo password: **`Demo@1234`**
 
-```powershell
-dotnet run --project src/CampusEvents.Web
-```
-
-Then open the URL shown in the terminal (configured in `Properties/launchSettings.json` as `https://localhost:7150` or `http://localhost:5150`).
-
----
-
-## Running Unit Tests
-
-```powershell
-dotnet test
-```
-
-The test suite in `tests/CampusEvents.Tests` covers:
-- `AppDbContextModelTests` (EF Core model & unique index verification)
-- `AuthServiceTests` (registration, duplicate email prevention, login & password verification)
-- `EventServiceTests` (search/filtering, event creation, ownership enforcement, admin override)
-- `RegistrationServiceTests` (eligibility rules, capacity tracking, duplicate prevention, cancellation, attendee access control)
-- `AdminServiceTests` (dashboard statistics, user activation/deactivation, self-deactivation prevention, moderation delegation)
-
----
-
-## Seeded Demo Accounts (Development Only)
-
-All seeded accounts use the demo password: **`Demo@1234`**
-
-| Role | Name | Email |
+| Role | Full Name | Email |
 | :--- | :--- | :--- |
 | **Admin** | Platform Administrator | `admin@campus.edu` |
 | **Organizer** | Tech Club Organizer | `organizer@campus.edu` |
@@ -126,8 +115,42 @@ All seeded accounts use the demo password: **`Demo@1234`**
 
 ---
 
-## Additional Documentation
+## Running Unit Tests & QA Evidence
 
-- [Database Design & ERD](docs/database-design.md)
-- [Architecture, Business Rules & Test Coverage](docs/architecture-and-rules.md)
-- [Project Requirements](docs/campus_events_platform_project_requirements.md)
+Run the full xUnit + Moq test suite from the solution root:
+
+```powershell
+dotnet test
+```
+
+### Test Suite Coverage (`tests/CampusEvents.Tests`)
+- **`AppDbContextModelTests`:** Verifies all 5 core entities (`Role`, `User`, `Category`, `Event`, `EventRegistration`) and the composite unique index on `(EventId, StudentId)`.
+- **`AuthServiceTests`:** Covers student registration, password hashing, case-insensitive duplicate email rejection, login verification, wrong password, unknown email, and inactive account blocking.
+- **`EventServiceTests`:** Covers keyword search, category/date/availability filtering (including `RegistrationDeadline` exclusion), event creation & capacity validation, ownership authorization (`Forbidden`), and Admin override with seat recalculation.
+- **`RegistrationServiceTests`:** Covers registration success & seat decrement, cancelled-record reactivation, blocking full/cancelled/draft/ended/past-deadline/duplicate registrations, cancellation guards (ended/cancelled events, non-existent/already-cancelled records), capacity cap enforcement, and organizer/admin attendee roster authorization.
+- **`RegistrationsControllerTests`:** Mocks `IRegistrationService` to verify `TempData` messages, redirects, `NotFoundResult`, `ForbidResult`, `MyRegistrations` ViewModel mapping (`CanCancel`/`IsEnded`), and `EventAttendees` confirmed/cancelled counts.
+- **`AdminServiceTests`:** Covers dashboard statistics aggregation, toggling user `IsActive`, resetting passwords to temporary hashed passwords, self-modification guards, and event moderation delegation.
+
+![xUnit Test Suite Passing - 60 of 60 tests succeeded](docs/images/tests-passed.png.png)
+
+---
+
+## Application Screenshots
+
+### Home Page (Modern Classic Theme)
+![CampusEvents Home Page](docs/images/home.png.png)
+
+### Event Details & Student Registration
+![CampusEvents Event Details and Student Registration](docs/images/event-details.png.png)
+
+### Visual Administrator Dashboard
+![CampusEvents Administrator Dashboard](docs/images/dashboard.png.png)
+
+---
+
+## Known Limitations & Future Enhancements
+
+- **No Automated Email Notifications:** Password resets and registration confirmations rely on in-app UI/Toast feedback rather than SMTP email delivery (admins share temporary reset passwords manually).
+- **No QR-Code Check-In:** Attendance tracking stops at confirmed registrations; on-site QR code ticket generation and check-in scanning are planned for a future iteration.
+- **Single-Campus & Single-Organizer Scope:** Each event is owned by a single organizer without co-organizer teams, multi-campus tenancy, or waitlist queues when capacity reaches zero.
+- **MVP Boundaries:** Online payments, real-time chat, and external calendar/SSO integrations are intentionally excluded per project scope.
