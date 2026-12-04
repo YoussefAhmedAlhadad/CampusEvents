@@ -338,4 +338,234 @@ public class RegistrationServiceTests
         Assert.Equal(14, campusEvent.RemainingSeats);
         _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
+
+    [Fact]
+    public async Task RegisterAsync_WhenEventDoesNotExist_ReturnsNotFound()
+    {
+        _eventRepositoryMock.Setup(r => r.GetByIdAsync(404)).ReturnsAsync((Event?)null);
+
+        var service = CreateService();
+
+        var result = await service.RegisterAsync(eventId: 404, studentId: 50);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.NotFound, result.Status);
+        _registrationRepositoryMock.Verify(r => r.AddAsync(It.IsAny<EventRegistration>()), Times.Never);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task RegisterAsync_WhenEventIsDraft_ReturnsValidationError()
+    {
+        var draftEvent = new Event
+        {
+            Id = 11,
+            EventDate = AppClock.Now.AddDays(5),
+            TotalCapacity = 30,
+            RemainingSeats = 30,
+            Status = EventStatus.Draft
+        };
+
+        _eventRepositoryMock.Setup(r => r.GetByIdAsync(11)).ReturnsAsync(draftEvent);
+
+        var service = CreateService();
+
+        var result = await service.RegisterAsync(eventId: 11, studentId: 50);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.ValidationError, result.Status);
+        _registrationRepositoryMock.Verify(r => r.AddAsync(It.IsAny<EventRegistration>()), Times.Never);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task CancelRegistrationAsync_WhenRegistrationDoesNotExist_ReturnsNotFound()
+    {
+        _registrationRepositoryMock
+            .Setup(r => r.GetByEventAndStudentAsync(12, 50))
+            .ReturnsAsync((EventRegistration?)null);
+
+        var service = CreateService();
+
+        var result = await service.CancelRegistrationAsync(eventId: 12, studentId: 50);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.NotFound, result.Status);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task CancelRegistrationAsync_WhenAlreadyCancelled_ReturnsValidationError()
+    {
+        var cancelledRegistration = new EventRegistration
+        {
+            Id = 30,
+            EventId = 13,
+            StudentId = 50,
+            Status = RegistrationStatus.Cancelled,
+            CancelledAt = AppClock.Now.AddDays(-1)
+        };
+
+        _registrationRepositoryMock
+            .Setup(r => r.GetByEventAndStudentAsync(13, 50))
+            .ReturnsAsync(cancelledRegistration);
+
+        var service = CreateService();
+
+        var result = await service.CancelRegistrationAsync(eventId: 13, studentId: 50);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.ValidationError, result.Status);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task CancelRegistrationAsync_WhenEventHasEnded_ReturnsValidationError()
+    {
+        var endedEvent = new Event
+        {
+            Id = 14,
+            EventDate = AppClock.Now.AddHours(-2),
+            TotalCapacity = 20,
+            RemainingSeats = 10,
+            Status = EventStatus.Published
+        };
+
+        var registration = new EventRegistration
+        {
+            Id = 31,
+            EventId = 14,
+            StudentId = 50,
+            Status = RegistrationStatus.Confirmed,
+            Event = endedEvent
+        };
+
+        _registrationRepositoryMock
+            .Setup(r => r.GetByEventAndStudentAsync(14, 50))
+            .ReturnsAsync(registration);
+
+        var service = CreateService();
+
+        var result = await service.CancelRegistrationAsync(eventId: 14, studentId: 50);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.ValidationError, result.Status);
+        Assert.Equal(RegistrationStatus.Confirmed, registration.Status);
+        Assert.Equal(10, endedEvent.RemainingSeats);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task CancelRegistrationAsync_WhenEventIsCancelled_ReturnsValidationError()
+    {
+        var cancelledEvent = new Event
+        {
+            Id = 15,
+            EventDate = AppClock.Now.AddDays(4),
+            TotalCapacity = 20,
+            RemainingSeats = 10,
+            Status = EventStatus.Cancelled
+        };
+
+        var registration = new EventRegistration
+        {
+            Id = 32,
+            EventId = 15,
+            StudentId = 50,
+            Status = RegistrationStatus.Confirmed,
+            Event = cancelledEvent
+        };
+
+        _registrationRepositoryMock
+            .Setup(r => r.GetByEventAndStudentAsync(15, 50))
+            .ReturnsAsync(registration);
+
+        var service = CreateService();
+
+        var result = await service.CancelRegistrationAsync(eventId: 15, studentId: 50);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.ValidationError, result.Status);
+        Assert.Equal(RegistrationStatus.Confirmed, registration.Status);
+        Assert.Equal(10, cancelledEvent.RemainingSeats);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+    }
+
+    [Fact]
+    public async Task CancelRegistrationAsync_WhenRemainingSeatsEqualsTotalCapacity_DoesNotExceedTotalCapacity()
+    {
+        var campusEvent = new Event
+        {
+            Id = 16,
+            EventDate = AppClock.Now.AddDays(4),
+            TotalCapacity = 20,
+            RemainingSeats = 20,
+            Status = EventStatus.Published
+        };
+
+        var registration = new EventRegistration
+        {
+            Id = 33,
+            EventId = 16,
+            StudentId = 50,
+            Status = RegistrationStatus.Confirmed,
+            Event = campusEvent
+        };
+
+        _registrationRepositoryMock
+            .Setup(r => r.GetByEventAndStudentAsync(16, 50))
+            .ReturnsAsync(registration);
+        _registrationRepositoryMock.Setup(r => r.SaveChangesAsync()).Returns(Task.CompletedTask);
+
+        var service = CreateService();
+
+        var result = await service.CancelRegistrationAsync(eventId: 16, studentId: 50);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(RegistrationStatus.Cancelled, registration.Status);
+        Assert.Equal(20, campusEvent.RemainingSeats);
+        _registrationRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetEventRegistrationsAsync_ByOwnerOrganizer_ReturnsAttendeeList()
+    {
+        var campusEvent = new Event
+        {
+            Id = 17,
+            Title = "Owner Event",
+            OrganizerId = 100
+        };
+
+        var attendees = new List<EventRegistration>
+        {
+            new() { Id = 1, EventId = 17, StudentId = 50, Status = RegistrationStatus.Confirmed },
+            new() { Id = 2, EventId = 17, StudentId = 51, Status = RegistrationStatus.Cancelled }
+        };
+
+        _eventRepositoryMock.Setup(r => r.GetByIdAsync(17)).ReturnsAsync(campusEvent);
+        _registrationRepositoryMock.Setup(r => r.GetByEventIdAsync(17)).ReturnsAsync(attendees);
+
+        var service = CreateService();
+
+        var result = await service.GetEventRegistrationsAsync(eventId: 17, currentUserId: 100, isAdmin: false);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(campusEvent, result.Event);
+        Assert.Equal(2, result.Registrations.Count);
+    }
+
+    [Fact]
+    public async Task GetEventRegistrationsAsync_WhenEventDoesNotExist_ReturnsNotFound()
+    {
+        _eventRepositoryMock.Setup(r => r.GetByIdAsync(404)).ReturnsAsync((Event?)null);
+
+        var service = CreateService();
+
+        var result = await service.GetEventRegistrationsAsync(eventId: 404, currentUserId: 100, isAdmin: false);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(ServiceResultStatus.NotFound, result.Status);
+        Assert.Empty(result.Registrations);
+    }
 }

@@ -18,6 +18,9 @@ public class StudentRegistrationViewModel
     public DateTime RegisteredAt { get; set; }
     public DateTime? CancelledAt { get; set; }
 
-    public bool IsEnded => EventDate < AppClock.Now;
-    public bool CanCancel => RegistrationStatus == RegistrationStatus.Confirmed;
+    public bool IsEnded => EventDate <= AppClock.Now;
+    public bool CanCancel =>
+        RegistrationStatus == RegistrationStatus.Confirmed &&
+        EventStatus != EventStatus.Cancelled &&
+        !IsEnded;
 }

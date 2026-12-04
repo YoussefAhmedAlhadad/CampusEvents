@@ -110,8 +110,18 @@ public class RegistrationService : IRegistrationService
             return RegistrationResult.NotFound("Associated event not found.");
         }
 
+        if (campusEvent.Status == EventStatus.Cancelled)
+        {
+            return RegistrationResult.ValidationError("Cannot cancel registration for a cancelled event.");
+        }
+
+        if (campusEvent.EventDate <= AppClock.Now)
+        {
+            return RegistrationResult.ValidationError("Cannot cancel registration for an event that has already ended.");
+        }
+
         existingRegistration.Status = RegistrationStatus.Cancelled;
-        existingRegistration.CancelledAt = DateTime.UtcNow;
+        existingRegistration.CancelledAt = AppClock.Now;
 
         if (campusEvent.RemainingSeats < campusEvent.TotalCapacity)
         {
