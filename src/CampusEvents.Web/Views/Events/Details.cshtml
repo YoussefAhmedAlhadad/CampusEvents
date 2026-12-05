@@ -91,15 +91,18 @@
                         <p class="notice notice-success">
                             Your registration status: <strong>Confirmed</strong>
                         </p>
-                        <form asp-controller="Registrations"
-                              asp-action="Cancel"
-                              method="post"
-                              data-confirm-title="Cancel Registration"
-                              data-confirm-message="Are you sure you want to cancel your registration for &quot;@Model.Title&quot;? Your seat will be released."
-                              data-confirm-button="Yes, Cancel Registration">
-                            <input type="hidden" name="eventId" value="@Model.Id" />
-                            <button type="submit" class="btn btn-danger btn-full">Cancel Registration</button>
-                        </form>
+                        if (Model.CanStudentCancel)
+                        {
+                            <form asp-controller="Registrations"
+                                  asp-action="Cancel"
+                                  method="post"
+                                  data-confirm-title="Cancel Registration"
+                                  data-confirm-message="Are you sure you want to cancel your registration for @Model.Title? Your seat will be released."
+                                  data-confirm-button="Yes, Cancel Registration">
+                                <input type="hidden" name="eventId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-danger btn-full">Cancel Registration</button>
+                            </form>
+                        }
                     }
                     else if (Model.CurrentStudentRegistrationStatus == RegistrationStatus.Cancelled)
                     {
