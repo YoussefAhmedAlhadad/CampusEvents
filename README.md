@@ -6,7 +6,7 @@
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-CC2927?style=flat-square&logo=microsoftsqlserver)](https://www.microsoft.com/sql-server)
 [![Tests](https://img.shields.io/badge/xUnit%20%2B%20Moq-60%20Passing-10B981?style=flat-square)](tests/CampusEvents.Tests)
 
-**Live Demo:** [https://campusevents.tryasp.net](https://campusevents.tryasp.net)
+**Live Demo:** [http://campusevents.tryasp.net](https://campusevents.tryasp.net)
 
 A full-stack **ASP.NET Core MVC** and **Microsoft SQL Server** web application built for the **DEPI (Digital Egypt Pioneers Initiative) — .NET Full Stack / SQL Capstone Project**.
 
