@@ -121,7 +121,7 @@ public class RegistrationService : IRegistrationService
         }
 
         existingRegistration.Status = RegistrationStatus.Cancelled;
-        existingRegistration.CancelledAt = AppClock.Now;
+        existingRegistration.CancelledAt = DateTime.UtcNow;
 
         if (campusEvent.RemainingSeats < campusEvent.TotalCapacity)
         {
