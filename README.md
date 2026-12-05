@@ -166,7 +166,7 @@ dotnet test
 | 3 | **Youssef Ahmed Sayed** | Backend Developer | Events Management (`EventsController`, `EventService`) & Timezone (`AppClock`) |
 | 4 | **Nader Faid Habib** | Backend Developer | Registrations (`RegistrationsController`, `RegistrationService`) & Business Rules |
 | 5 | **Mohamed Ali Abd el Azeem** | Backend Developer | Admin Dashboard (`AdminController`, `AdminService`) & Moderation |
-| 6 | **Nada Samy Nagah** | Frontend & QA Engineer | UI/UX (`_Layout.cshtml`, `site.css`) & Unit Testing (`xUnit`, `Moq`) |
+| 6 | **Nada Samy Nagah** | Frontend Engineer | UI/UX (`_Layout.cshtml`, `site.css`) & Unit Testing (`xUnit`, `Moq`) |
 
 ---
 
