@@ -8,19 +8,34 @@ using CampusEvents.Web.Services.Models;
 namespace CampusEvents.Web.Services.Implementations;
 
 /// <summary>
-/// Implements event discovery, filtering, ownership authorization, and lifecycle management.
+/// Implements event discovery, filtering, organizer ownership authorization, and event lifecycle management
+/// across <see cref="EventStatus.Draft"/>, <see cref="EventStatus.Published"/>, and <see cref="EventStatus.Cancelled"/> states.
 /// </summary>
 public class EventService : IEventService
 {
     private readonly IEventRepository _eventRepository;
     private readonly ICategoryRepository _categoryRepository;
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="EventService"/> class.
+    /// </summary>
+    /// <param name="eventRepository">The repository used to query and persist events.</param>
+    /// <param name="categoryRepository">The repository used to query and validate event categories.</param>
     public EventService(IEventRepository eventRepository, ICategoryRepository categoryRepository)
     {
         _eventRepository = eventRepository;
         _categoryRepository = categoryRepository;
     }
 
+    /// <summary>
+    /// Retrieves published events ordered by <see cref="Event.EventDate"/>, optionally filtered by search text,
+    /// category, calendar date, and open availability using <see cref="AppClock.Now"/> (Egypt Standard Time).
+    /// </summary>
+    /// <param name="searchTerm">Optional case-insensitive text matched against title, description, or venue.</param>
+    /// <param name="categoryId">Optional category identifier filter.</param>
+    /// <param name="date">Optional calendar date filter matched against <see cref="Event.EventDate"/>.</param>
+    /// <param name="onlyAvailable">When true, excludes full events, ended events, and events past <see cref="Event.RegistrationDeadline"/>.</param>
+    /// <returns>A read-only list of matching published events ordered by event date.</returns>
     public async Task<IReadOnlyList<Event>> GetPublishedEventsAsync(
         string? searchTerm = null,
         int? categoryId = null,
@@ -62,11 +77,21 @@ public class EventService : IEventService
         return query.OrderBy(e => e.EventDate).ToList();
     }
 
+    /// <summary>
+    /// Retrieves all event categories.
+    /// </summary>
+    /// <returns>A read-only list of <see cref="Category"/> records.</returns>
     public async Task<IReadOnlyList<Category>> GetCategoriesAsync()
     {
         return await _categoryRepository.GetAllAsync();
     }
 
+    /// <summary>
+    /// Retrieves events for management: all events for administrators, or only events owned by the specified organizer.
+    /// </summary>
+    /// <param name="currentUserId">The authenticated user's identifier.</param>
+    /// <param name="isAdmin">Indicates whether the current user has the administrator role.</param>
+    /// <returns>A read-only list of manageable <see cref="Event"/> records.</returns>
     public async Task<IReadOnlyList<Event>> GetEventsForManagerAsync(int currentUserId, bool isAdmin)
     {
         return isAdmin
@@ -74,11 +99,22 @@ public class EventService : IEventService
             : await _eventRepository.GetByOrganizerIdAsync(currentUserId);
     }
 
+    /// <summary>
+    /// Retrieves a single event by its identifier, or <see langword="null"/> if it does not exist.
+    /// </summary>
+    /// <param name="id">The event identifier.</param>
+    /// <returns>The matching <see cref="Event"/> if found; otherwise, <see langword="null"/>.</returns>
     public async Task<Event?> GetEventByIdAsync(int id)
     {
         return await _eventRepository.GetByIdAsync(id);
     }
 
+    /// <summary>
+    /// Validates and creates a new campus event owned by the specified organizer, initializing remaining seats to total capacity.
+    /// </summary>
+    /// <param name="command">The event details, capacity, optional registration deadline, and initial publish flag.</param>
+    /// <param name="organizerId">The identifier of the organizer creating the event.</param>
+    /// <returns>An <see cref="EventResult"/> containing the created event or a validation error.</returns>
     public async Task<EventResult> CreateEventAsync(EventCommand command, int organizerId)
     {
         var validationError = await ValidateEventCommandAsync(command);
@@ -108,6 +144,14 @@ public class EventService : IEventService
         return EventResult.Success(campusEvent);
     }
 
+    /// <summary>
+    /// Updates an existing non-cancelled event after verifying organizer ownership or administrator access and preserving booked seats.
+    /// </summary>
+    /// <param name="eventId">The identifier of the event to update.</param>
+    /// <param name="command">The updated event details, deadline, and capacity.</param>
+    /// <param name="currentUserId">The authenticated user's identifier.</param>
+    /// <param name="isAdmin">Indicates whether the current user has the administrator role.</param>
+    /// <returns>An <see cref="EventResult"/> indicating success, not found, forbidden, or validation error.</returns>
     public async Task<EventResult> UpdateEventAsync(int eventId, EventCommand command, int currentUserId, bool isAdmin)
     {
         var existingEvent = await _eventRepository.GetByIdAsync(eventId);
@@ -154,6 +198,13 @@ public class EventService : IEventService
         return EventResult.Success(existingEvent);
     }
 
+    /// <summary>
+    /// Transitions a non-cancelled event to <see cref="EventStatus.Published"/> after verifying organizer ownership or administrator access.
+    /// </summary>
+    /// <param name="eventId">The identifier of the event to publish.</param>
+    /// <param name="currentUserId">The authenticated user's identifier.</param>
+    /// <param name="isAdmin">Indicates whether the current user has the administrator role.</param>
+    /// <returns>An <see cref="EventResult"/> indicating success, not found, forbidden, or validation error.</returns>
     public async Task<EventResult> PublishEventAsync(int eventId, int currentUserId, bool isAdmin)
     {
         var existingEvent = await _eventRepository.GetByIdAsync(eventId);
@@ -185,6 +236,13 @@ public class EventService : IEventService
         return EventResult.Success(existingEvent);
     }
 
+    /// <summary>
+    /// Transitions an event to <see cref="EventStatus.Cancelled"/> after verifying organizer ownership or administrator access.
+    /// </summary>
+    /// <param name="eventId">The identifier of the event to cancel.</param>
+    /// <param name="currentUserId">The authenticated user's identifier.</param>
+    /// <param name="isAdmin">Indicates whether the current user has the administrator role.</param>
+    /// <returns>An <see cref="EventResult"/> indicating success, not found, forbidden, or validation error.</returns>
     public async Task<EventResult> CancelEventAsync(int eventId, int currentUserId, bool isAdmin)
     {
         var existingEvent = await _eventRepository.GetByIdAsync(eventId);
