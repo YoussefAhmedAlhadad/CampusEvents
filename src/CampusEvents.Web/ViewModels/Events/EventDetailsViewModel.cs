@@ -28,6 +28,7 @@ public class EventDetailsViewModel
     public bool IsFull => RemainingSeats <= 0;
     public bool IsRegistrationClosed => RegistrationDeadline.HasValue && AppClock.Now > RegistrationDeadline.Value;
     public bool IsStudentRegistered => CurrentStudentRegistrationStatus == RegistrationStatus.Confirmed;
+    public bool CanStudentCancel => IsStudentRegistered && Status != EventStatus.Cancelled && !IsEnded;
     public bool CanStudentRegister =>
         Status == EventStatus.Published && !IsEnded && !IsFull && !IsRegistrationClosed && !IsStudentRegistered;
 }
