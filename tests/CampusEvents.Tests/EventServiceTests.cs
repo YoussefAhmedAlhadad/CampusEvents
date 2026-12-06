@@ -8,14 +8,23 @@ using Moq;
 
 namespace CampusEvents.Tests;
 
+/// <summary>
+/// Unit tests verifying filtering, creation, updating, publishing, cancellation, and deadline rules in <see cref="EventService"/>.
+/// </summary>
 public class EventServiceTests
 {
     private readonly Mock<IEventRepository> _eventRepositoryMock = new();
     private readonly Mock<ICategoryRepository> _categoryRepositoryMock = new();
 
+    /// <summary>
+    /// Creates an <see cref="EventService"/> instance backed by mocked event and category repositories.
+    /// </summary>
     private EventService CreateService() =>
         new(_eventRepositoryMock.Object, _categoryRepositoryMock.Object);
 
+    /// <summary>
+    /// Verifies that searching published events matches the search term against event title, description, or venue.
+    /// </summary>
     [Fact]
     public async Task GetPublishedEventsAsync_WithSearchTerm_MatchesTitleDescriptionOrVenue()
     {
@@ -38,6 +47,9 @@ public class EventServiceTests
         Assert.Contains(results, e => e.Id == 3); // matched Title
     }
 
+    /// <summary>
+    /// Verifies that filtering by category and availability excludes full or already-ended events.
+    /// </summary>
     [Fact]
     public async Task GetPublishedEventsAsync_WithCategoryAndOnlyAvailable_FiltersOutFullAndEndedEvents()
     {
@@ -60,6 +72,9 @@ public class EventServiceTests
         Assert.Equal(1, results[0].Id);
     }
 
+    /// <summary>
+    /// Verifies that filtering published events by date returns only events scheduled on the target day.
+    /// </summary>
     [Fact]
     public async Task GetPublishedEventsAsync_WithDateFilter_ReturnsOnlyEventsOnTargetDate()
     {
@@ -80,6 +95,9 @@ public class EventServiceTests
         Assert.Equal(1, results[0].Id);
     }
 
+    /// <summary>
+    /// Verifies that creating an event with valid data trims the title, sets remaining seats to full capacity, and persists the event.
+    /// </summary>
     [Fact]
     public async Task CreateEventAsync_WithValidCommand_CreatesEventWithRemainingSeatsEqualToCapacity()
     {
@@ -123,6 +141,9 @@ public class EventServiceTests
         _eventRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 
+    /// <summary>
+    /// Verifies that creating an event with zero or negative capacity returns a validation error without adding the event.
+    /// </summary>
     [Fact]
     public async Task CreateEventAsync_WithNonPositiveCapacity_ReturnsValidationError()
     {
@@ -144,6 +165,9 @@ public class EventServiceTests
         _eventRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Event>()), Times.Never);
     }
 
+    /// <summary>
+    /// Verifies that a non-owner non-admin user cannot update an existing event and receives a forbidden status.
+    /// </summary>
     [Fact]
     public async Task UpdateEventAsync_ByNonOwnerOrganizer_ReturnsForbidden()
     {
@@ -182,6 +206,9 @@ public class EventServiceTests
         _eventRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
 
+    /// <summary>
+    /// Verifies that a non-owner non-admin user cannot cancel an event and receives a forbidden status.
+    /// </summary>
     [Fact]
     public async Task CancelEventAsync_ByNonOwnerOrganizer_ReturnsForbidden()
     {
@@ -205,6 +232,9 @@ public class EventServiceTests
         _eventRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Never);
     }
 
+    /// <summary>
+    /// Verifies that an admin can update an event they do not own and remaining seats adjust for existing bookings.
+    /// </summary>
     [Fact]
     public async Task UpdateEventAsync_ByAdmin_SucceedsEvenWhenNotOwner()
     {
@@ -246,6 +276,9 @@ public class EventServiceTests
         _eventRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 
+    /// <summary>
+    /// Verifies that the event owner can publish a draft event and persist the updated status.
+    /// </summary>
     [Fact]
     public async Task PublishEventAsync_ByOwnerOrganizer_SetsStatusToPublished()
     {
@@ -269,6 +302,9 @@ public class EventServiceTests
         _eventRepositoryMock.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 
+    /// <summary>
+    /// Verifies that creating an event with a registration deadline after the event date returns a validation error.
+    /// </summary>
     [Fact]
     public async Task CreateEventAsync_WhenRegistrationDeadlineIsAfterEventDate_ReturnsValidationError()
     {
@@ -293,6 +329,9 @@ public class EventServiceTests
         _eventRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Event>()), Times.Never);
     }
 
+    /// <summary>
+    /// Verifies that creating an event with a valid registration deadline stores the deadline on the created entity.
+    /// </summary>
     [Fact]
     public async Task CreateEventAsync_WithValidRegistrationDeadline_SetsDeadlineOnEntity()
     {
@@ -331,6 +370,9 @@ public class EventServiceTests
         Assert.Equal(deadline, capturedEvent!.RegistrationDeadline);
     }
 
+    /// <summary>
+    /// Verifies that filtering available published events excludes events whose registration deadline has already passed.
+    /// </summary>
     [Fact]
     public async Task GetPublishedEventsAsync_WithOnlyAvailable_ExcludesEventsPastRegistrationDeadline()
     {
