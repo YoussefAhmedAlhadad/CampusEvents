@@ -164,7 +164,7 @@ dotnet test
 | 1 | **Mohamed Abd Elnasser Mohamed** | Backend & Database Developer | Architecture, Database (`AppDbContext`, Migrations, Repositories) & Deployment |
 | 2 | **Abdelrahman Ayman Mahmoud** | **Team Leader** — Security & Backend | Authentication (`AccountController`, `AuthService`), Cookie Auth & Security |
 | 3 | **Youssef Ahmed Sayed** | Backend Developer | Events Management (`EventsController`, `EventService`) & Timezone (`AppClock`) |
-| 4 | **Nader Faid Habib** | Backend Developer | Registrations (`RegistrationsController`, `RegistrationService`) & Business Rules |
+| 4 | **Nader Farid Habib** | Backend Developer | Registrations (`RegistrationsController`, `RegistrationService`) & Business Rules |
 | 5 | **Mohamed Ali Abd el Azeem** | Backend Developer | Admin Dashboard (`AdminController`, `AdminService`) & Moderation |
 | 6 | **Nada Samy Nagah** | Frontend Engineer | UI/UX (`_Layout.cshtml`, `site.css`) & Unit Testing (`xUnit`, `Moq`) |
 
