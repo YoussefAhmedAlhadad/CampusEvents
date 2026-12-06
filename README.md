@@ -154,3 +154,22 @@ dotnet test
 - **No QR-Code Check-In:** Attendance tracking stops at confirmed registrations; on-site QR code ticket generation and check-in scanning are planned for a future iteration.
 - **Single-Campus & Single-Organizer Scope:** Each event is owned by a single organizer without co-organizer teams, multi-campus tenancy, or waitlist queues when capacity reaches zero.
 - **MVP Boundaries:** Online payments, real-time chat, and external calendar/SSO integrations are intentionally excluded per project scope.
+
+---
+
+## Team Members & Responsibilities
+
+| # | Name | Role | Owned Modules |
+| :-: | :--- | :--- | :--- |
+| 1 | **Mohamed Abd Elnasser Mohamed** | Backend & Database Developer | Architecture, Database (`AppDbContext`, Migrations, Repositories) & Deployment |
+| 2 | **Abdelrahman Ayman Mahmoud** | **Team Leader** — Security & Backend | Authentication (`AccountController`, `AuthService`), Cookie Auth & Security |
+| 3 | **Youssef Ahmed Sayed** | Backend Developer | Events Management (`EventsController`, `EventService`) & Timezone (`AppClock`) |
+| 4 | **Nader Faid Habib** | Backend Developer | Registrations (`RegistrationsController`, `RegistrationService`) & Business Rules |
+| 5 | **Mohamed Ali Abd el Azeem** | Backend Developer | Admin Dashboard (`AdminController`, `AdminService`) & Moderation |
+| 6 | **Nada Samy Nagah** | Frontend Engineer | UI/UX (`_Layout.cshtml`, `site.css`) & Unit Testing (`xUnit`, `Moq`) |
+
+---
+
+## Contributing
+
+Contributions follow our branching (`main`, `develop`, `feature/*`, `fix/*`, `docs/*`), Conventional Commits, and peer-reviewed Pull Request workflow described in [CONTRIBUTING.md](CONTRIBUTING.md).
