@@ -146,6 +146,10 @@ dotnet test
 ### Visual Administrator Dashboard
 ![CampusEvents Administrator Dashboard](docs/images/dashboard.png.png)
 
+### CampusEvents_Infographic
+![CampusEvents_Infographic](docs/images/docs/images/dashboard.png.pngpng)
+
+
 ---
 
 ## Known Limitations & Future Enhancements
