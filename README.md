@@ -147,7 +147,7 @@ dotnet test
 ![CampusEvents Administrator Dashboard](docs/images/dashboard.png.png)
 
 ### CampusEvents_Infographic
-![CampusEvents_Infographic](docs/images/docs/images/CampusEvents_Infographic.png)
+![CampusEvents_Infographic](docs/images/CampusEvents_Infographic.png)
 
 
 ---
